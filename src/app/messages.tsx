@@ -35,7 +35,7 @@ export default function Messages() {
     if (!(await allowed())) return setSheet('consent');
     start();
   };
-  // Says what is read before Android asks. Google Play requires this too.
+  // Says what is read before Android asks.
   const agree = async () => {
     close();
     await new Promise((r) => setTimeout(r, SHEET_GAP));

@@ -90,4 +90,4 @@ npm run android   # or: npm run ios
 | `modules/read-sms` | The Android code that reads text messages |
 | `src/store` | App data, saved on the phone in SQLite |
 
-New versions are built by GitHub. See [how to make a release](docs/releasing.md) and [how to share it through Google Play](docs/google-play.md).
+New versions are built by GitHub. See [how to make a release](docs/releasing.md).
