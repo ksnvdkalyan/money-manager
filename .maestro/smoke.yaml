@@ -58,7 +58,7 @@ appId: com.kalyan.moneymanager
 - takeScreenshot: android-18-undo
 - tapOn: 'Undo'
 - extendedWaitUntil: { notVisible: 'Transaction deleted', timeout: 5000 }
-- swipe: { from: { text: '.*₹149.*', index: -1 }, direction: RIGHT }
+- swipe: { from: { text: 'Subscriptions' }, direction: RIGHT }
 - extendedWaitUntil: { visible: 'Edit transaction', timeout: 5000 }
 - takeScreenshot: android-19-edit
 - back
