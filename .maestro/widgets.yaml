@@ -1,4 +1,4 @@
-# Places each widget through the button in Settings, then looks at the home screen. Run after smoke.yaml.
+# Places two widgets (both fit on one page) through the button in Settings, then looks at the home screen. Run after smoke.yaml.
 appId: com.kalyan.moneymanager
 ---
 - launchApp
@@ -6,7 +6,7 @@ appId: com.kalyan.moneymanager
 - tapOn: 'Widgets'
 - assertVisible: 'This month'
 - takeScreenshot: android-10-widgets
-- tapOn: { text: 'Add to home screen', index: 0 }
+- tapOn: { text: 'Add to home screen', index: 1 }
 - waitForAnimationToEnd: { timeout: 6000 }
 - takeScreenshot: android-11-pin
 - tapOn: { text: '(?i)add( automatically| to home screen)?', index: 0 }
