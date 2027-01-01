@@ -26,7 +26,7 @@ If you choose a picture as an icon, the app sees only that picture and keeps a s
 ## When data leaves your phone
 
 - **You share or export it.** It goes where you send it.
-- **You turn on Google Drive backup,** if your version has it set up. A copy of your data is saved in a Money Manager folder on your own Google Drive. The app can open only the files it made there, and sees your Google name, email and photo so it can show which account is in use.
+- **You turn on Google Drive backup.** A copy of your data is saved in a Money Manager folder on your own Google Drive. The app can open only the files it made there, and sees your Google name, email and photo so it can show which account is in use.
 - **Your phone's own backup.** If it is on, Android or iOS may include the app's data.
 
 ## Deleting your data
