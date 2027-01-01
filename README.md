@@ -93,7 +93,7 @@ Available from version 1.2.1. To turn it on, open **Settings > Google Drive back
 - **Where it goes:** a folder named Money Manager on your own Drive. The 30 newest copies are kept.
 - **What the app can see:** only the files it made there, and your Google name, email and photo.
 - **Restore:** tap a backup in the list. It replaces everything in the app on that phone.
-- **New phone:** install the app, sign in with the same Google account, allow Drive access, and tap the newest backup.
+- **New phone:** tap **Back up now** on the old phone. On the new one, install the app, sign in with the same Google account, allow Drive access, and tap the newest backup.
 
 If you build the app under your own name, it needs [its own Google client ID](docs/google-drive.md).
 
