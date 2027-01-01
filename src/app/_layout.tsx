@@ -3,16 +3,18 @@ import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
 import { useFonts } from 'expo-font';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect, useMemo } from 'react';
 import { AppState, Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { Toast } from '../components/feedback';
+import { toast, Toast } from '../components/feedback';
 import { useColors } from '../components/theme';
 import { autoBackup } from '../lib/drive';
+import { scheduleChecks } from '../sms/background';
+import { summary, syncMessages } from '../sms/sync';
 import { useStore } from '../store';
 import { syncWidgets, watchWidgets } from '../widgets/sync';
 
@@ -31,9 +33,14 @@ export default function Layout() {
     const wake = () => {
       useStore.getState().runDue();
       void autoBackup();
+      syncMessages().then((r) => {
+        const text = r && summary(r);
+        if (text) toast(text, r.waiting ? { label: 'Review', run: () => router.push('/message-review') } : undefined);
+      }).catch((e) => console.warn('Messages were not checked', e));
       syncWidgets();
     };
     wake();
+    void scheduleChecks().catch(() => {});
     const stop = watchWidgets();
     const sub = AppState.addEventListener('change', (st) => { if (st === 'active') wake(); else if (st === 'background') syncWidgets(); });
     return () => { sub.remove(); stop(); };

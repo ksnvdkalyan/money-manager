@@ -1,0 +1,33 @@
+# Reads the text messages the workflow sends to the emulator. Run after smoke.yaml.
+appId: com.kalyan.moneymanager
+---
+- launchApp:
+    stopApp: true
+    permissions: { all: unset }
+- tapOn: 'Settings'
+- tapOn: 'Read from messages.*'
+- tapOn: { text: 'Read from messages', index: -1 }
+# Android's own permission question
+- tapOn: { text: 'Allow', optional: true }
+- extendedWaitUntil: { visible: 'Read messages from', timeout: 15000 }
+- extendedWaitUntil: { visible: '.*5550100.*', timeout: 15000 }
+- takeScreenshot: android-13-senders
+- tapOn: '5550100.*'
+- tapOn: 'Save 1 chosen'
+- extendedWaitUntil: { visible: 'Waiting for review.*', timeout: 15000 }
+- takeScreenshot: android-14-messages
+- tapOn: 'Waiting for review.*'
+- assertVisible: '.*Swiggy.*'
+- assertVisible: '.*Ravi Kumar.*'
+- assertNotVisible: '.*777.*'
+- assertNotVisible: '.*321.*'
+- takeScreenshot: android-15-review
+- tapOn: 'Add all 2'
+- extendedWaitUntil: { visible: 'All done', timeout: 10000 }
+- back
+- tapOn: 'When to check.*'
+- tapOn: 'Daily.*'
+- back
+- tapOn: 'Home'
+- extendedWaitUntil: { visible: '.*900.*', timeout: 10000 }
+- takeScreenshot: android-16-home-messages

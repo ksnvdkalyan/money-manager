@@ -16,6 +16,8 @@ export type Transaction = {
   planId?: string;
   /** The scheduled day it settles, which can differ from the day it was paid. */
   occurrence?: string;
+  /** The message this was read from, so it is never added twice. */
+  msg?: string;
 };
 
 export type Plan = {

@@ -34,6 +34,7 @@ Installing on iPhones without these steps needs a paid Apple Developer account, 
 - **Calendar** shows daily spending and planned payments together: what is paid, what is overdue and what is next. Give any subscription your own icon.
 - **Reports** break down spending and income by category, for any period.
 - **Compare** sets two weeks, months, years or custom ranges side by side. A part-finished month is compared over the same number of days.
+- **Read from messages** (Android) finds payments in your bank's text messages. You choose the senders, when to check (on opening, daily or weekly) and whether to approve each one first. Everything is read on the phone. Apple does not allow this on iPhone, where you can paste a message instead.
 - **Widgets** put this month's spending, the last 7 days or upcoming payments on your home screen.
 - **Share** a report as an image, a PDF or a CSV.
 - **Plan** covers savings goals, subscriptions, EMIs, monthly budgets and a month-end forecast.

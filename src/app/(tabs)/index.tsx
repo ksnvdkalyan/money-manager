@@ -4,12 +4,13 @@ import { FlatList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { monthPeriod } from '../../lib/dates';
 import { groupByDate, totals, within } from '../../lib/reports';
+import { useSms } from '../../sms/store';
 import { useSettings, useStore } from '../../store';
 import { Slide, Swipe } from '../../components/motion';
 import { MonthSheet } from '../../components/Sheet';
 import { useColors } from '../../components/theme';
 import { DayGroup } from '../../components/tx';
-import { AnimatedMoney, Card, Empty, Icon, IconButton, MonthSwitch, Press, s, T, useMonth } from '../../components/ui';
+import { AnimatedMoney, Card, Empty, Icon, IconButton, MonthSwitch, Press, Row, s, T, useMonth } from '../../components/ui';
 
 export default function Home() {
   const c = useColors();
@@ -17,6 +18,7 @@ export default function Home() {
   const { monthStart, hideBalance } = useSettings();
   const setSettings = useStore((x) => x.setSettings);
   const txs = useStore((x) => x.transactions);
+  const waiting = useSms((x) => x.pending.length);
   const limit = useStore((x) => x.budgets.total);
   const { ym, dir, step, go, isNow } = useMonth(monthStart);
   const [pick, setPick] = useState(false);
@@ -44,6 +46,7 @@ export default function Home() {
           </View>
         ))}
       </Card>
+      {waiting > 0 && <Card><Row icon="message-text-outline" title={`${waiting} ${waiting === 1 ? 'transaction' : 'transactions'} to review`} sub="Found in your messages" onPress={() => router.push('/message-review')} /></Card>}
       {!!limit && (
         <Press onPress={() => router.push('/plan')} scale={0.985} style={{ gap: 8, paddingHorizontal: 4 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>

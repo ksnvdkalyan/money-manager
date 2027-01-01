@@ -16,6 +16,8 @@ const config: ExpoConfig = {
     package: 'com.kalyan.moneymanager',
     versionCode: Number(process.env.BUILD_NUMBER ?? 1),
     adaptiveIcon: { backgroundColor: '#2F6FED', foregroundImage: './assets/android-icon-foreground.png', monochromeImage: './assets/android-icon-monochrome.png' },
+    // Used only when someone turns on "Read from messages".
+    permissions: ['android.permission.READ_SMS'],
     // Expo adds these by default. The app uses neither.
     blockedPermissions: ['android.permission.READ_EXTERNAL_STORAGE', 'android.permission.WRITE_EXTERNAL_STORAGE', 'android.permission.SYSTEM_ALERT_WINDOW'],
   },

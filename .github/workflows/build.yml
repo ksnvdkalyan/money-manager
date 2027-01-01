@@ -88,6 +88,13 @@ jobs:
           script: |
             adb install money-manager.apk
             maestro test .maestro/smoke.yaml || (adb logcat -d -b crash; adb exec-out screencap -p > failure.png; exit 1)
+            adb emu sms send 5550100 "Rs.150.00 debited from a/c XX1234 on 01-01-27 to SWIGGY. Ref 700123456789"
+            adb emu sms send 5550100 "Dear Customer, Rs.900 credited to your A/c XX1234 from RAVI KUMAR. Avl Bal Rs 5000"
+            adb emu sms send 5550100 "123456 is your OTP for txn of Rs 777 at AMAZON"
+            adb emu sms send 5550199 "Rs.321.00 debited from a/c XX9 to SECRET SHOP. Ref 700123456780"
+            sleep 5
+            maestro test .maestro/messages.yaml || (adb logcat -d | grep -iE 'ReactNativeJS|ReadSms|AndroidRuntime' | tail -40; adb exec-out screencap -p > messages-failure.png; exit 1)
+            adb shell dumpsys jobscheduler | grep -A 12 'com.kalyan.moneymanager/androidx.work' | head -30 || true
             maestro test .maestro/widgets.yaml || (echo '::warning::The widget check did not finish. See the screenshots.'; adb exec-out screencap -p > widgets-failure.png)
             adb logcat -d | grep -iE 'glance|expo.modules.widgets|AppWidgetHost' | tail -40 || true
       - uses: actions/upload-artifact@v7

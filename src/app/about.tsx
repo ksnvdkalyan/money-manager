@@ -4,6 +4,7 @@ import { Fragment, useState } from 'react';
 import { Image, Platform, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { driveReady } from '../lib/drive';
+import { canRead } from '../sms/native';
 import { fmtFull } from '../lib/dates';
 import { useStore } from '../store';
 import { fadeIn, layout } from '../components/motion';
@@ -16,6 +17,7 @@ const build = Platform.OS === 'android' ? config?.android?.versionCode : undefin
 const FEATURES: [icon: string, title: string, text: string][] = [
   ['receipt-text-outline', 'Everyday spending', 'Add expenses and income, then see them by day, search them or switch month.'],
   ['calendar-sync-outline', 'Subscriptions and bills', 'See what is paid, overdue or coming up, with your own icons if you like.'],
+  ['message-text-outline', 'Payments from messages', canRead ? 'Turn your bank’s text messages into transactions, with your approval if you like.' : 'Paste a bank message and the app fills in the transaction.'],
   ['chart-donut', 'Reports', 'Break spending down by category, and compare weeks, months, years or any dates.'],
   ['target', 'Plans', 'Set a monthly limit, budgets for categories and savings goals.'],
   ['widgets-outline', 'Widgets', 'Keep your spending and next payments on your home screen.'],
@@ -23,6 +25,9 @@ const FEATURES: [icon: string, title: string, text: string][] = [
 const ANSWERS: [question: string, answer: string][] = [
   ['How do I add a subscription?', 'Open Calendar and tap Add a subscription or bill. You can also add an expense and tap the repeat button next to the date.'],
   ['What does Record automatically do?', 'The payment is added to your expenses on the day it is due. Turn it off if you would rather mark each payment as paid yourself.'],
+  canRead
+    ? ['How do I add payments from my messages?', 'Go to Settings, Read from messages and turn it on. Choose your banks, how often to check, and whether you want to approve each payment first. Anything added can be edited like any other transaction.']
+    : ['Can the app read my bank messages?', 'Apple does not let apps read messages. Copy the message, then go to Settings, Read from messages, Paste a message.'],
   ['How do I use my own icon?', 'Open the plan and tap the icon at the top, then choose a picture. You can return to the standard icon at any time.'],
   ['How do I move to a new phone?', 'Go to Settings, Export and save a full copy. On the new phone, open that file from Settings, Import.'],
   ['Does changing the currency convert my amounts?', 'No. Only the symbol changes. The numbers you entered stay the same.'],
@@ -72,6 +77,8 @@ export default function About() {
           <Row icon="lock-outline" title="Your data stays on this phone" sub={`It leaves only when you share or export it${driveReady ? ', turn on Google Drive backup,' : ''} or through your phone's own backup if that is on.`} />
           <Divider inset={60} />
           <Row icon="account-off-outline" title="No account, ads or tracking" sub="The app works without the internet." />
+          <Divider inset={60} />
+          <Row icon="message-lock-outline" title="Messages" sub={canRead ? 'Off until you turn it on. Messages are read on this phone only, and only from the senders you choose.' : 'The app sees only the text you paste.'} />
           <Divider inset={60} />
           <Row icon="image-outline" title="Photos" sub="The app sees only the picture you choose for an icon, and keeps a small copy." />
           <Divider inset={60} />
