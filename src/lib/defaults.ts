@@ -1,3 +1,4 @@
+import { DEFAULT_ACCENT } from './color';
 import type { Category, Settings } from './types';
 
 const c = (type: Category['type'], id: string, name: string, icon: string, color: string): Category => ({ id, name, icon, color, type });
@@ -28,6 +29,6 @@ export const ICONS = [
 export const COLORS = ['#E5695F', '#F0825A', '#F2914A', '#D9A514', '#67B868', '#2FA58A', '#26B5C4', '#4E9FE0', '#5E92E6', '#7F8AF0', '#AB77CC', '#EA7799', '#A98274', '#8AA3B2'];
 
 export const DEFAULT_SETTINGS: Settings = {
-  theme: 'system', currency: 'INR', weekStart: 0, monthStart: 1, numberFormat: 'indian', decimals: 'auto',
+  theme: 'system', accent: DEFAULT_ACCENT, currency: 'INR', weekStart: 0, monthStart: 1, numberFormat: 'indian', decimals: 'auto',
   symbolAfter: false, haptics: true, hideBalance: false, autoBackup: true,
 };

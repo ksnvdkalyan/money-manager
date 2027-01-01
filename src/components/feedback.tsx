@@ -1,3 +1,4 @@
+import { readable } from '../lib/color';
 import { usePathname } from 'expo-router';
 import { useEffect } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
@@ -30,7 +31,7 @@ export function Toast() {
       <T style={{ color: c.bg, flex: 1, fontSize: 14 }}>{msg}</T>
       {action && (
         <Pressable hitSlop={12} accessibilityRole="button" onPress={() => { action.run(); useToast.setState({ msg: null }); }}>
-          <T style={{ color: c.dark ? '#855B00' : '#FFC422', fontFamily: font.s, fontSize: 14 }}>{action.label}</T>
+          <T style={{ color: readable(c.accent, [c.text], 4.5), fontFamily: font.s, fontSize: 14 }}>{action.label}</T>
         </Pressable>
       )}
     </Animated.View>

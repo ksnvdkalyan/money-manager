@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { ACCENTS, accentColors, contrast, parseHex } from '../src/lib/color';
 import * as D from '../src/lib/dates';
 import * as F from '../src/lib/files';
 import { DEFAULT_CATEGORIES, DEFAULT_SETTINGS as S } from '../src/lib/defaults';
@@ -121,4 +122,25 @@ test('backup: round trip, and damaged files are refused', () => {
   assert.throws(() => F.fromBackup('{"app":"other"}'), /not a Money Manager/);
   assert.throws(() => F.fromBackup(F.toBackup({ ...data, transactions: [tx('2027-13-01', 5)] })), /damaged/);
   assert.throws(() => F.fromBackup(F.toBackup({ ...data, plans: [plan({ interval: 0 })] })), /damaged/);
+});
+
+test('accent: every colour stays readable in both themes', () => {
+  assert.equal(parseHex(' 3af '), '#33AAFF');
+  assert.equal(parseHex('#12a594'), '#12A594');
+  for (const bad of ['', '#12', 'blue', '#12345g', null, 7]) assert.equal(parseHex(bad), null);
+  const extremes = ['#000000', '#FFFFFF', '#808080', '#FFFF00', '#0000FF', '#1B1B1B', 'nonsense'];
+  for (const [page, card] of [['#000000', '#1B1B1B'], ['#F3F3F0', '#FFFFFF']]) for (const hex of [...ACCENTS.map((a) => a[1]), ...extremes]) {
+    const x = accentColors(hex, page, card);
+    assert.ok(contrast(x.accent, card) >= 1.5, `${hex} button on ${card}`);
+    assert.ok(contrast(x.onAccent, x.accent) >= 4.5, `${hex} label on button: ${contrast(x.onAccent, x.accent)}`);
+    assert.ok(contrast(x.accentText, card) >= 4.5 && contrast(x.accentText, page) >= 4.5, `${hex} text on ${card}`);
+  }
+});
+
+test('accent: a backup with a bad colour restores with the default', () => {
+  const data = { transactions: [], categories: DEFAULT_CATEGORIES, plans: [], goals: [], budgets: { total: null, byCategory: {} } };
+  const read = (accent: unknown) => F.fromBackup(JSON.stringify({ app: 'money-manager', version: 1, data: { ...data, settings: { ...S, accent } } })).settings.accent;
+  assert.equal(read('#FFC422'), '#FFC422');
+  assert.equal(read('red;'), S.accent);
+  assert.equal(read(undefined), S.accent);
 });

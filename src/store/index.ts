@@ -142,7 +142,7 @@ export const useStore = create<Store>()(
         set(d);
         get().runDue();
       },
-      reset: (what) => set((s) => (what === 'all' ? { ...empty(), settings: { ...DEFAULT_SETTINGS, theme: s.settings.theme } } : { transactions: [] })),
+      reset: (what) => set((s) => (what === 'all' ? { ...empty(), settings: { ...DEFAULT_SETTINGS, theme: s.settings.theme, accent: s.settings.accent } } : { transactions: [] })),
     }),
     {
       name: 'money-manager',

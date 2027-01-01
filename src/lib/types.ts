@@ -39,6 +39,7 @@ export type Budgets = { total: number | null; byCategory: Record<string, number>
 
 export type Settings = {
   theme: 'system' | 'light' | 'dark';
+  accent: string;
   currency: string;
   weekStart: 0 | 1 | 6;
   monthStart: number;

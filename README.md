@@ -36,7 +36,7 @@ Installing on iPhones without these steps needs a paid Apple Developer account, 
 - **Compare** sets two weeks, months, years or custom ranges side by side. A part-finished month is compared over the same number of days.
 - **Share** a report as an image, a PDF or a CSV.
 - **Plan** covers savings goals, subscriptions, EMIs, monthly budgets and a month-end forecast.
-- **Settings** include categories, dark and light themes, 43 currencies, number formats, import, export and reset.
+- **Settings** include categories, dark and light themes, any button color you like, 43 currencies, number formats, import, export and reset.
 
 Google Drive backup is built in, but needs a free Google client ID first. [Set it up](docs/google-drive.md).
 

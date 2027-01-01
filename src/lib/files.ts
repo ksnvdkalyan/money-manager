@@ -1,4 +1,5 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import { parseHex } from './color';
 import { fmtFull, isValidKey, makeKey, MON, todayKey } from './dates';
 import { formatMoney, round2 } from './money';
 import { totals } from './reports';
@@ -262,7 +263,7 @@ export const fromBackup = (text: string): Data => {
     transactions: d.transactions, plans: d.plans, goals: d.goals,
     categories: categories.length ? categories : DEFAULT_CATEGORIES,
     budgets: { total: money(d.budgets?.total) ? d.budgets.total : null, byCategory: d.budgets?.byCategory ?? {} },
-    settings: { ...DEFAULT_SETTINGS, ...d.settings },
+    settings: { ...DEFAULT_SETTINGS, ...d.settings, accent: parseHex(d.settings?.accent) ?? DEFAULT_SETTINGS.accent },
   };
 };
 

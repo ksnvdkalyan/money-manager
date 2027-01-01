@@ -3,18 +3,22 @@ import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { driveReady } from '../../lib/drive';
+import { ACCENTS } from '../../lib/color';
 import type { Settings as S } from '../../lib/types';
 import { useStore } from '../../store';
+import { AccentSheet } from '../../components/AccentSheet';
 import { toast } from '../../components/feedback';
 import { ConfirmSheet, PickSheet, SHEET_GAP } from '../../components/Sheet';
 import { Card, Divider, Icon, Press, Row, s, T } from '../../components/ui';
+import { useColors } from '../../components/theme';
 
 const THEMES: Record<S['theme'], [string, string]> = { system: ['System default', 'theme-light-dark'], light: ['Light', 'white-balance-sunny'], dark: ['Dark', 'weather-night'] };
 
 export default function Settings() {
   const { top } = useSafeAreaInsets();
   const { settings, setSettings, reset } = useStore();
-  const [sheet, setSheet] = useState<'theme' | 'reset' | 'transactions' | 'all' | null>(null);
+  const [sheet, setSheet] = useState<'theme' | 'accent' | 'reset' | 'transactions' | 'all' | null>(null);
+  const c = useColors();
   const close = () => setSheet(null);
   const go = (to: '/currency' | '/general' | '/backup' | '/import' | '/export' | '/about') => () => router.push(to);
   const big = [['Categories', 'shape-outline', '#2FA58A', '/categories'], ['Plan', 'calendar-sync-outline', '#AB77CC', '/plan']] as const;
@@ -32,6 +36,9 @@ export default function Settings() {
         <Card>
           <Row icon="palette-outline" title="Theme" value={THEMES[settings.theme][0]} onPress={() => setSheet('theme')} />
           <Divider inset={60} />
+          <Row icon="format-color-fill" title="Button color" value={ACCENTS.find(([, hex]) => hex === settings.accent)?.[0] ?? settings.accent} onPress={() => setSheet('accent')}
+            right={<View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: c.accent }} />} />
+          <Divider inset={60} />
           <Row icon="currency-usd" title="Main currency" value={settings.currency} onPress={go('/currency')} />
           <Divider inset={60} />
           <Row icon="cog-outline" title="General settings" onPress={go('/general')} />
@@ -48,6 +55,7 @@ export default function Settings() {
         <Card><Row icon="information-outline" title="About" onPress={go('/about')} /></Card>
       </ScrollView>
       <PickSheet open={sheet === 'theme'} onClose={close} title="Theme" value={settings.theme} onPick={(theme) => setSettings({ theme })} options={(Object.keys(THEMES) as S['theme'][]).map((value) => ({ value, label: THEMES[value][0], icon: THEMES[value][1] }))} />
+      <AccentSheet open={sheet === 'accent'} onClose={close} />
       <PickSheet<'transactions' | 'all'> open={sheet === 'reset'} onClose={() => setSheet((x) => (x === 'reset' ? null : x))} title="Reset data" onPick={(v) => setTimeout(() => setSheet(v), SHEET_GAP)} note="Export your data first if you might want it back."
         options={[{ value: 'transactions', label: 'Delete all transactions', sub: 'Keeps categories, plans, goals and settings', icon: 'receipt-text-remove-outline' }, { value: 'all', label: 'Delete everything', sub: 'Returns the app to how it was when installed', icon: 'delete-alert-outline' }]} />
       <ConfirmSheet open={sheet === 'transactions'} onClose={close} title="Delete all transactions?" text="This cannot be undone." action="Delete all" onConfirm={() => { reset('transactions'); toast('Transactions deleted'); }} />

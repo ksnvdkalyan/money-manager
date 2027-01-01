@@ -15,7 +15,7 @@ const config: ExpoConfig = {
   android: {
     package: 'com.kalyan.moneymanager',
     versionCode: Number(process.env.BUILD_NUMBER ?? 1),
-    adaptiveIcon: { backgroundColor: '#FFC422', foregroundImage: './assets/android-icon-foreground.png', monochromeImage: './assets/android-icon-monochrome.png' },
+    adaptiveIcon: { backgroundColor: '#2F6FED', foregroundImage: './assets/android-icon-foreground.png', monochromeImage: './assets/android-icon-monochrome.png' },
     // Expo adds these by default. The app uses neither.
     blockedPermissions: ['android.permission.READ_EXTERNAL_STORAGE', 'android.permission.WRITE_EXTERNAL_STORAGE', 'android.permission.SYSTEM_ALERT_WINDOW'],
   },

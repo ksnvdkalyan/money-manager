@@ -41,3 +41,9 @@ appId: com.kalyan.moneymanager
 - tapOn: 'Categories'
 - assertVisible: 'Tap to edit. Hold and drag to reorder.'
 - takeScreenshot: android-8-categories
+- back
+- tapOn: 'Button color.*'
+- tapOn: 'Green'
+- takeScreenshot: android-9-color
+- tapOn: 'Done'
+- assertVisible: '.*Green.*'
