@@ -121,16 +121,15 @@ const UpcomingWidget = (p: Partial<UpcomingProps>, env: Env) => {
   const showTotal = !!p.total && h >= 120;
   const head = title * 1.34 + (showTotal ? small * 1.34 : 0) + 4;
   const items = all.slice(0, Math.max(1, Math.floor((h - head) / 40)));
-  const line = Math.min(60, (h - head) / Math.max(1, items.length));
-  const name = Math.min(18, line * 0.35);
+  const line = Math.min(76, (h - head) / Math.max(1, items.length));
+  const name = Math.min(20, line * 0.35);
   return (
     <Box modifiers={[fillMaxSize(), background(c.bg), cornerRadius(22), paddingAll(pad), openURL('moneymanager:///calendar')]}>
       <Column modifiers={[fillMaxSize()]} verticalAlignment="top">
         <Text color={c.accentText} maxLines={1} style={{ fontSize: sp(title), fontWeight: 'bold' }}>{p.title}</Text>
         {showTotal ? <Text color={c.sub} maxLines={1} style={{ fontSize: sp(small) }}>{p.total}</Text> : null}
         {items.length ? null : <Text color={c.text} style={{ fontSize: sp(small * 1.1) }}>Nothing to pay soon</Text>}
-      </Column>
-      <Column modifiers={[fillMaxSize()]} verticalAlignment="bottom">
+        <Spacer modifiers={[height(4)]} />
         {items.map((x) => (
           <Row key={x.key} modifiers={[fillMaxWidth(), height(line)]} verticalAlignment="center">
             <Box modifiers={[size(4, Math.round(line * 0.72)), background(c.accent), cornerRadius(2)]} />

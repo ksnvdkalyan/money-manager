@@ -19,3 +19,7 @@ appId: com.kalyan.moneymanager
 - pressKey: Home
 - waitForAnimationToEnd: { timeout: 8000 }
 - takeScreenshot: android-12-home-widgets
+# The other widget can land on the next page
+- swipe: { direction: LEFT }
+- waitForAnimationToEnd: { timeout: 4000 }
+- takeScreenshot: android-20-home-next

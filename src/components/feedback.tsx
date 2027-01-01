@@ -24,8 +24,8 @@ export function Toast() {
     const t = setTimeout(() => useToast.setState({ msg: null }), action ? 7000 : 2800);
     return () => clearTimeout(t);
   }, [msg, n, action]);
-  // On the add screen it would cover the keypad.
-  if (!msg || path === '/add') return null;
+  // On the add screen it would cover the keypad, and the review screen needs no pointer to itself.
+  if (!msg || path === '/add' || (path === '/message-review' && action?.label === 'Review')) return null;
   return (
     <Animated.View key={n} entering={FadeInDown.duration(220)} exiting={FadeOutDown.duration(160)} style={[s.toast, { bottom: bottom + lift, backgroundColor: c.text }]} accessibilityLiveRegion="polite">
       <T style={{ color: c.bg, flex: 1, fontSize: 14 }}>{msg}</T>
