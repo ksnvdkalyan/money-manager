@@ -1,5 +1,7 @@
 # Turn on Google Drive backup
 
+The APK on the releases page already has this. You need these steps only if you build the app yourself with another package name or signing key.
+
 Google requires every app that signs people in to have its own client ID. It is free, and takes about ten minutes. Until you do this, the backup screen says sign-in is not switched on and everything else works normally.
 
 1. Open the [Google Cloud console](https://console.cloud.google.com/) and create a project.

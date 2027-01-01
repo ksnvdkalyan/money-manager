@@ -75,7 +75,7 @@ Anything added can be edited later like any other transaction. One-time password
 
 Everything is stored on your phone. There is no account, and nothing is sent anywhere unless you share it, export it or turn on Google Drive backup. Messages are read on the phone, and once you choose senders, only theirs are read. Their text is kept only while a payment waits for review, and is left out of backups and exports. Read the [privacy policy](docs/privacy.md).
 
-Google Drive backup saves a copy every day to a Money Manager folder on your Drive. It is built in, but needs a free Google client ID first. [Set it up](docs/google-drive.md).
+Google Drive backup saves a copy every day to a Money Manager folder on your Drive. Turn it on in **Settings > Google Drive backup**. The app can open only the backups it made, not your other files. If you build the app under your own name, it needs [its own Google client ID](docs/google-drive.md).
 
 ## Run it from source
 
