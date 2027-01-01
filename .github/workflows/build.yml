@@ -86,6 +86,7 @@ jobs:
           profile: pixel_6
           disable-animations: false
           script: |
+            adb shell settings put global hide_error_dialogs 1
             adb install money-manager.apk
             maestro test .maestro/smoke.yaml || (adb logcat -d -b crash; adb exec-out screencap -p > failure.png; exit 1)
             adb emu sms send 5550100 "Rs.150.00 debited from a/c XX1234 on 01-01-27 to SWIGGY. Ref 700123456789"
