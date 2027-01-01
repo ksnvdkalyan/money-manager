@@ -1,0 +1,43 @@
+# Runs the finished app on an emulator: add, calendar, reports, image sharing, settings.
+appId: com.kalyan.moneymanager
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil: { visible: 'Nothing recorded yet', timeout: 60000 }
+- takeScreenshot: android-1-empty
+- tapOn: 'Add expense'
+- tapOn: 'Subscriptions'
+- tapOn: '1'
+- tapOn: '4'
+- tapOn: '9'
+- tapOn: 'Repeat, off'
+- tapOn: 'Every month'
+- takeScreenshot: android-2-repeat
+- tapOn: 'Done'
+- tapOn: 'OK'
+- extendedWaitUntil: { visible: '.*₹149.*', timeout: 10000 }
+- takeScreenshot: android-3-home
+# A restart proves the data was saved.
+- stopApp
+- launchApp
+- extendedWaitUntil: { visible: '.*₹149.*', timeout: 60000 }
+- tapOn: 'Calendar'
+- assertVisible: 'Still to pay'
+- takeScreenshot: android-4-calendar
+- tapOn: 'Reports'
+- assertVisible: 'Total'
+- takeScreenshot: android-5-reports
+- tapOn: 'Share report'
+- tapOn: 'Image.*'
+- waitForAnimationToEnd: { timeout: 6000 }
+- takeScreenshot: android-6-share-image
+- back
+- tapOn: 'Share report'
+- tapOn: 'PDF.*'
+- waitForAnimationToEnd: { timeout: 6000 }
+- takeScreenshot: android-7-share-pdf
+- back
+- tapOn: 'Settings'
+- tapOn: 'Categories'
+- assertVisible: 'Tap to edit. Hold and drag to reorder.'
+- takeScreenshot: android-8-categories

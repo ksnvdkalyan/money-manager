@@ -1,0 +1,30 @@
+import type { ExpoConfig } from 'expo/config';
+import google from './google.json';
+import { version } from './package.json';
+
+const ios = google.iosClientId;
+const config: ExpoConfig = {
+  name: 'Money Manager',
+  slug: 'money-manager',
+  version,
+  scheme: 'moneymanager',
+  orientation: 'portrait',
+  icon: './assets/icon.png',
+  userInterfaceStyle: 'automatic',
+  ios: { supportsTablet: true, bundleIdentifier: 'com.kalyan.moneymanager', config: { usesNonExemptEncryption: false } },
+  android: {
+    package: 'com.kalyan.moneymanager',
+    versionCode: Number(process.env.BUILD_NUMBER ?? 1),
+    adaptiveIcon: { backgroundColor: '#FFC422', foregroundImage: './assets/android-icon-foreground.png', monochromeImage: './assets/android-icon-monochrome.png' },
+    // Expo adds these by default. The app uses neither.
+    blockedPermissions: ['android.permission.READ_EXTERNAL_STORAGE', 'android.permission.WRITE_EXTERNAL_STORAGE', 'android.permission.SYSTEM_ALERT_WINDOW'],
+  },
+  web: { favicon: './assets/favicon.png', output: 'single' },
+  plugins: [
+    'expo-router', 'expo-font', 'expo-sharing', 'expo-sqlite',
+    ['expo-splash-screen', { image: './assets/splash.png', imageWidth: 120, backgroundColor: '#F3F3F0', dark: { image: './assets/splash.png', backgroundColor: '#000000' } }],
+    ...(ios ? [['@react-native-google-signin/google-signin', { iosUrlScheme: ios.split('.').reverse().join('.') }] as [string, unknown]] : []),
+  ],
+  extra: { google, repo: process.env.REPO_URL },
+};
+export default config;

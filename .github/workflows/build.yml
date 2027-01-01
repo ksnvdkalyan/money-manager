@@ -1,0 +1,158 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+env:
+  REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+  BUILD_NUMBER: ${{ github.run_number }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  android:
+    needs: check
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v6
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+      - name: Build APK
+        working-directory: android
+        env:
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          args=(-PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64)
+          if [ -n "$KEYSTORE" ]; then
+            echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.p12"
+            args+=("-Pandroid.injected.signing.store.file=$RUNNER_TEMP/release.p12" "-Pandroid.injected.signing.store.password=$STORE_PASSWORD"
+                   -Pandroid.injected.signing.key.alias=moneymanager "-Pandroid.injected.signing.key.password=$STORE_PASSWORD")
+          else
+            echo "::warning::No signing key is set, so this APK uses the public debug key. See docs/releasing.md."
+          fi
+          ./gradlew assembleRelease --no-daemon "${args[@]}"
+          cp app/build/outputs/apk/release/app-release.apk ../money-manager.apk
+      - name: Show signing certificate
+        run: |
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs money-manager.apk
+      - uses: actions/upload-artifact@v7
+        with: { name: android, path: money-manager.apk, if-no-files-found: error }
+
+  android-smoke:
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: android }
+      - name: Enable hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Install Maestro
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: false
+          script: |
+            adb install money-manager.apk
+            maestro test .maestro/smoke.yaml || (adb logcat -d -b crash; adb exec-out screencap -p > failure.png; exit 1)
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: android-screens, path: '*.png' }
+
+  ios:
+    needs: check
+    if: github.event_name != 'pull_request'
+    runs-on: macos-26
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { kind: simulator, sdk: iphonesimulator, destination: 'generic/platform=iOS Simulator' }
+          - { kind: device, sdk: iphoneos, destination: 'generic/platform=iOS' }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx expo prebuild --platform ios --no-install
+      - run: pod install
+        working-directory: ios
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild -workspace ios/MoneyManager.xcworkspace -scheme MoneyManager -configuration Release -sdk ${{ matrix.sdk }} \
+            -destination '${{ matrix.destination }}' -derivedDataPath build CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO > xcodebuild.log 2>&1 \
+            || (grep -E "error:|fatal" xcodebuild.log | head -40; tail -60 xcodebuild.log; exit 1)
+          ls build/Build/Products
+      - name: Package for the simulator
+        if: matrix.kind == 'simulator'
+        run: ditto -c -k --keepParent build/Build/Products/Release-iphonesimulator/MoneyManager.app money-manager-ios-simulator.zip
+      - name: Package for devices, unsigned
+        if: matrix.kind == 'device'
+        run: |
+          mkdir Payload && cp -R build/Build/Products/Release-iphoneos/MoneyManager.app Payload/
+          zip -qry money-manager-ios-unsigned.ipa Payload
+      - name: Launch in the simulator
+        if: matrix.kind == 'simulator'
+        run: |
+          id=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))] | last | .udid')
+          xcrun simctl boot "$id" && xcrun simctl bootstatus "$id"
+          xcrun simctl install "$id" build/Build/Products/Release-iphonesimulator/MoneyManager.app
+          xcrun simctl launch "$id" com.kalyan.moneymanager
+          sleep 25
+          xcrun simctl io "$id" screenshot ios-home.png
+          xcrun simctl spawn "$id" launchctl list | grep com.kalyan.moneymanager || (echo "The app is no longer running"; exit 1)
+      - uses: actions/upload-artifact@v7
+        with: { name: ios-${{ matrix.kind }}, path: 'money-manager-ios-*', if-no-files-found: error }
+      - uses: actions/upload-artifact@v7
+        if: always() && matrix.kind == 'simulator'
+        with: { name: ios-screens, path: ios-home.png }
+
+  release:
+    needs: [android-smoke, ios]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { path: out, pattern: '{android,ios-simulator,ios-device}', merge-multiple: true }
+      - uses: softprops/action-gh-release@v3
+        with:
+          files: out/*
+          generate_release_notes: true
+          fail_on_unmatched_files: true

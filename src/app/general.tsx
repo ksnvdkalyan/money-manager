@@ -1,0 +1,37 @@
+import { useState } from 'react';
+import { formatMoney, formatNumber } from '../lib/money';
+import type { Settings } from '../lib/types';
+import { useStore } from '../store';
+import { PickSheet, type Option } from '../components/Sheet';
+import { Card, Divider, Row, Screen, Section, Toggle } from '../components/ui';
+
+type Key = 'weekStart' | 'monthStart' | 'numberFormat' | 'decimals' | 'symbolAfter';
+export default function General() {
+  const { settings: st, setSettings: set } = useStore();
+  const [open, setOpen] = useState<Key | null>(null);
+  const num = (numberFormat: Settings['numberFormat']) => formatNumber(1234567.5, { ...st, numberFormat, decimals: 'always' });
+  const defs: { [K in Key]: { title: string; icon: string; options: Option<Settings[K]>[]; note?: string } } = {
+    weekStart: { title: 'Week starts on', icon: 'calendar-week', options: [{ value: 0, label: 'Sunday' }, { value: 1, label: 'Monday' }, { value: 6, label: 'Saturday' }] },
+    monthStart: { title: 'Month starts on', icon: 'calendar-start', note: 'Choose your payday to see spending from one salary to the next. The calendar still shows calendar months.', options: Array.from({ length: 28 }, (_, i) => ({ value: i + 1, label: `Day ${i + 1}` })) },
+    numberFormat: { title: 'Number format', icon: 'numeric', options: (['indian', 'intl', 'european', 'space'] as const).map((value) => ({ value, label: num(value) })) },
+    decimals: { title: 'Decimals', icon: 'decimal', options: [{ value: 'auto', label: 'Only when needed', sub: '₹250 and ₹250.50' }, { value: 'always', label: 'Always', sub: '₹250.00' }, { value: 'never', label: 'Never', sub: 'Rounds what is shown, not what is saved' }] },
+    symbolAfter: { title: 'How amounts look', icon: 'cash', options: [false, true].map((value) => ({ value, label: formatMoney(13587.74, { ...st, symbolAfter: value }) })) },
+  };
+  const row = (k: Key) => <Row icon={defs[k].icon} title={defs[k].title} value={(defs[k].options as Option<unknown>[]).find((o) => o.value === st[k])?.label} onPress={() => setOpen(k)} />;
+  const sheet = <K extends Key>(k: K) => <PickSheet key={k} open={open === k} onClose={() => setOpen(null)} title={defs[k].title} note={defs[k].note} options={defs[k].options} value={st[k] as Settings[K]} onPick={(v) => set({ [k]: v } as Partial<Settings>)} />;
+  const keys: Key[] = ['weekStart', 'monthStart', 'numberFormat', 'decimals', 'symbolAfter'];
+  return (
+    <Screen title="General settings">
+      <Section title="Dates"><Card>{row('weekStart')}<Divider inset={60} />{row('monthStart')}</Card></Section>
+      <Section title="Amounts"><Card>{row('numberFormat')}<Divider inset={60} />{row('decimals')}<Divider inset={60} />{row('symbolAfter')}</Card></Section>
+      <Section title="Behaviour">
+        <Card>
+          <Row icon="vibrate" title="Haptic feedback" right={<Toggle label="Haptic feedback" value={st.haptics} onChange={(haptics) => set({ haptics })} />} />
+          <Divider inset={60} />
+          <Row icon="eye-off-outline" title="Hide amounts" sub="Shown as •••••• on Home and Calendar" right={<Toggle label="Hide amounts" value={st.hideBalance} onChange={(hideBalance) => set({ hideBalance })} />} />
+        </Card>
+      </Section>
+      {keys.map((k) => sheet(k))}
+    </Screen>
+  );
+}

@@ -1,0 +1,58 @@
+import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
+import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
+import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
+import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
+import { useFonts } from 'expo-font';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import * as SystemUI from 'expo-system-ui';
+import { useEffect, useMemo } from 'react';
+import { AppState, Platform } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { Toast } from '../components/feedback';
+import { useColors } from '../components/theme';
+import { autoBackup } from '../lib/drive';
+import { useStore } from '../store';
+
+void SplashScreen.preventAutoHideAsync();
+export const unstable_settings = { anchor: '(tabs)' };
+
+export default function Layout() {
+  const c = useColors();
+  const [loaded, error] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold });
+  const ready = loaded || !!error;
+
+  useEffect(() => { if (ready) SplashScreen.hide(); }, [ready]);
+  useEffect(() => { if (Platform.OS !== 'web') void SystemUI.setBackgroundColorAsync(c.bg); }, [c.bg]);
+  useEffect(() => {
+    // Planned payments can fall due while the app sits in the background.
+    const wake = () => {
+      useStore.getState().runDue();
+      void autoBackup();
+    };
+    wake();
+    const sub = AppState.addEventListener('change', (st) => { if (st === 'active') wake(); });
+    return () => sub.remove();
+  }, []);
+
+  const theme = useMemo(() => {
+    const base = c.dark ? DarkTheme : DefaultTheme;
+    return { ...base, colors: { ...base.colors, background: c.bg, card: c.card, text: c.text, border: c.line, primary: c.accentText } };
+  }, [c]);
+
+  if (!ready) return null;
+  return (
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: c.bg }}>
+      <ThemeProvider value={theme}>
+        <StatusBar style={c.dark ? 'light' : 'dark'} />
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: Platform.OS === 'ios' ? 'default' : 'ios_from_right' }}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="add" options={{ animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="search" options={{ animation: 'fade' }} />
+        </Stack>
+        <Toast />
+      </ThemeProvider>
+    </GestureHandlerRootView>
+  );
+}
