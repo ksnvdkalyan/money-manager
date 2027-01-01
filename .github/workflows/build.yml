@@ -123,12 +123,13 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -workspace ios/MoneyManager.xcworkspace -scheme MoneyManager -configuration Release -sdk ${{ matrix.sdk }} \
-            -destination '${{ matrix.destination }}' -derivedDataPath build CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO > xcodebuild.log 2>&1 \
+            -destination '${{ matrix.destination }}' -derivedDataPath build ${{ matrix.kind == 'simulator' && 'CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=-' || 'CODE_SIGNING_ALLOWED=NO' }} COMPILER_INDEX_STORE_ENABLE=NO > xcodebuild.log 2>&1 \
             || (grep -E "error:|fatal" xcodebuild.log | head -40; tail -60 xcodebuild.log; exit 1)
           ls build/Build/Products
-      # Nothing is signed by Apple here. This only records the shared folder the app and its widgets need,
-      # so the simulator grants it and AltStore or Sideloadly can set it up when they sign the app.
+      # The simulator reads the shared folder the app and its widgets need from the program itself, so Xcode adds it above.
+      # For devices nothing is signed by Apple. This records the folder so AltStore or Sideloadly can set it up when they sign.
       - name: Record entitlements
+        if: matrix.kind == 'device'
         run: |
           app=$(ls -d build/Build/Products/Release-${{ matrix.sdk }}/MoneyManager.app)
           find "$app" \( -name "*.framework" -o -name "*.dylib" \) -print0 | xargs -0 -n1 codesign --force --sign -
@@ -151,6 +152,7 @@ jobs:
           xcrun simctl install "$id" build/Build/Products/Release-iphonesimulator/MoneyManager.app
           xcrun simctl launch "$id" com.kalyan.moneymanager
           sleep 25
+          xcrun simctl get_app_container "$id" com.kalyan.moneymanager groups | grep group.com.kalyan.moneymanager || (echo "The widgets cannot share data with the app"; exit 1)
           xcrun simctl io "$id" screenshot ios-home.png
           xcrun simctl spawn "$id" launchctl list | grep com.kalyan.moneymanager || (echo "The app is no longer running"; exit 1)
       - uses: actions/upload-artifact@v7
