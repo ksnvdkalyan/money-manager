@@ -20,7 +20,8 @@ export const shareFile = async (name: string, mime: string, body: string | Uint8
 };
 
 export const sharePdf = async (name: string, html: string) => {
-  const { uri } = await Print.printToFileAsync({ html });
+  // iOS ignores the page margins in the HTML and Android ignores these, so both are set.
+  const { uri } = await Print.printToFileAsync({ html, margins: { top: 51, bottom: 51, left: 40, right: 40 } });
   const f = fresh(name);
   await new File(uri).copy(f);
   await Sharing.shareAsync(f.uri, { mimeType: 'application/pdf', dialogTitle: name });
