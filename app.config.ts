@@ -30,7 +30,7 @@ const config: ExpoConfig = {
       widgets: [
         { name: 'MonthWidget', displayName: 'This month', description: 'What you spent, and how much of your limit is left.', ios: { supportedFamilies: ['systemSmall', 'systemMedium'] }, android: { minWidth: 160, minHeight: 100, targetCellWidth: 3, targetCellHeight: 2 } },
         { name: 'WeekWidget', displayName: 'Last 7 days', description: 'Spending for each day, side by side.', ios: { supportedFamilies: ['systemMedium'] }, android: { minWidth: 240, minHeight: 130, targetCellWidth: 4, targetCellHeight: 2 } },
-        { name: 'UpcomingWidget', displayName: 'Upcoming payments', description: 'The next three subscriptions and bills.', ios: { supportedFamilies: ['systemMedium', 'systemLarge'] }, android: { minWidth: 180, minHeight: 150, targetCellWidth: 3, targetCellHeight: 2 } },
+        { name: 'UpcomingWidget', displayName: 'Upcoming payments', description: 'Your next subscriptions and bills.', ios: { supportedFamilies: ['systemMedium', 'systemLarge'] }, android: { minWidth: 180, minHeight: 150, targetCellWidth: 3, targetCellHeight: 2 } },
       ],
     }],
     ['expo-splash-screen', { image: './assets/splash.png', imageWidth: 120, backgroundColor: '#F3F3F0', dark: { image: './assets/splash.png', backgroundColor: '#000000' } }],

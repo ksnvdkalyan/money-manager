@@ -18,10 +18,10 @@ export function Toast() {
   const { bottom } = useSafeAreaInsets();
   const path = usePathname();
   // Sits above the tab bar, and above the add button on Home.
-  const lift = path === '/' ? 164 : ['/calendar', '/reports', '/settings'].includes(path) ? 88 : 24;
+  const lift = path === '/' ? 164 : ['/calendar', '/reports', '/settings'].includes(path) ? 88 : path === '/message-review' ? 92 : 24;
   useEffect(() => {
     if (!msg) return;
-    const t = setTimeout(() => useToast.setState({ msg: null }), action ? 5000 : 2800);
+    const t = setTimeout(() => useToast.setState({ msg: null }), action ? 7000 : 2800);
     return () => clearTimeout(t);
   }, [msg, n, action]);
   // On the add screen it would cover the keypad.

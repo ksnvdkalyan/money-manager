@@ -26,6 +26,8 @@ export default function General() {
       <Section title="Amounts"><Card>{row('numberFormat')}<Divider inset={60} />{row('decimals')}<Divider inset={60} />{row('symbolAfter')}</Card></Section>
       <Section title="Behaviour">
         <Card>
+          <Row icon="gesture-swipe-horizontal" title="Swipe to edit or delete" sub="Swipe a transaction right to edit it, or left to delete it. Swipe anywhere else, or use the arrows, to change the month." right={<Toggle label="Swipe to edit or delete" value={st.swipeActions} onChange={(swipeActions) => set({ swipeActions })} />} />
+          <Divider inset={60} />
           <Row icon="vibrate" title="Haptic feedback" right={<Toggle label="Haptic feedback" value={st.haptics} onChange={(haptics) => set({ haptics })} />} />
           <Divider inset={60} />
           <Row icon="eye-off-outline" title="Hide amounts" sub="Shown as •••••• on Home and Calendar" right={<Toggle label="Hide amounts" value={st.hideBalance} onChange={(hideBalance) => set({ hideBalance })} />} />

@@ -159,7 +159,7 @@ test('widgets: month, last 7 days and the next payments', () => {
   assert.equal(w.month.limit, '₹550 left to spend');
   assert.equal(w.week.total, '₹400');
   assert.deepEqual(w.week.bars.map((b) => b.size > 0), [true, false, false, false, false, false, true]);
-  assert.deepEqual(w.upcoming.items.map((x) => `${x.name}: ${x.detail}`), ['Gym: ₹59 · 10 Jan, overdue', 'Hotstar: ₹59 · 20 Jan', 'Gym: ₹59 · 10 Feb']);
+  assert.deepEqual(w.upcoming.items.map((x) => `${x.name}: ${x.detail}`), ['Gym: ₹59 · 10 Jan, overdue', 'Hotstar: ₹59 · 20 Jan', 'Gym: ₹59 · 10 Feb', 'Hotstar: ₹59 · 20 Feb', 'Gym: ₹59 · 10 Mar']);
   const hidden = JSON.stringify(widgetData({ ...data, settings: { ...data.settings, hideBalance: true } }, look, '2027-01-18'));
   assert.ok(!/₹|"size":0\.\d/.test(hidden), hidden);
   const fresh = widgetData({ ...data, transactions: [], plans: [], budgets: { total: null, byCategory: {} } }, look, '2027-01-18');

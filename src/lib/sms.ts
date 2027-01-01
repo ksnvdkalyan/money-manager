@@ -25,9 +25,9 @@ export const senderKey = (address: string) => {
 export const messageId = (m: Pick<Message, 'address' | 'at'>) => `${senderKey(m.address)}|${m.at}`;
 
 const CODES: [RegExp, string][] = [
-  [/^(₹|inr)$/i, 'INR'], [/^(us\$|usd|\$)$/i, 'USD'], [/^(€|eur)$/i, 'EUR'], [/^(£|gbp)$/i, 'GBP'], [/^(aed|dhs?\.?)$/i, 'AED'],
+  [/^(₹|inr)$/i, 'INR'], [/^(us\$|usd|\$)$/i, 'USD'], [/^(€|eur)$/i, 'EUR'], [/^(£|gbp)$/i, 'GBP'], [/^(aed|dhs?\.?)$/i, 'AED'], [/^(sar|sr)$/i, 'SAR'],
 ];
-const CUR = '₹|INR|Rs\\.?|US\\$|USD|\\$|€|EUR|£|GBP|AED|Dhs?\\.?|SAR|QAR|SGD|AUD|CAD|THB|MYR|LKR|NPR|PKR|BDT|KES|JPY';
+const CUR = '₹|INR|Rs\\.?|US\\$|USD|\\$|€|EUR|£|GBP|AED|Dhs?\\.?|SAR|SR|QAR|SGD|AUD|CAD|THB|MYR|LKR|NPR|PKR|BDT|KES|JPY';
 const NUM = '\\d[\\d,]*(?:\\.\\d{1,2})?';
 const AMOUNT = new RegExp(`(?:(?<![A-Za-z])(${CUR})\\s*(${NUM}))|(?:(?<![\\d.,A-Za-z])(${NUM})\\s?(${CUR})(?![A-Za-z]))|(?:(?:debited|credited|deducted|withdrawn)\\s+(?:by|for|with|of)\\s+(${NUM}))`, 'gi');
 
@@ -50,6 +50,10 @@ const IGNORE = [
 const OUT = /\b(?:debited|debit|spent|paid|sent|withdrawn|withdrawal|purchase|charged|deducted|transferred|txn|transaction)\b/i;
 const IN = /\b(?:credited|received|deposited|deposit|refund(?:ed)?|reversed|reversal)\b/i;
 
+/** Gulf and other banks list a transfer line by line, without a word such as "debited". */
+const MOVED = /^\W*(?:(outgoing|outward|internal|local|international|instant|quick|bill|sadad|online)|(incoming|inward))\b[^\n:]{0,40}\b(?:transfer|payment|remittance)\b/i;
+const LABEL = /^\s*amount\s*:?/im;
+
 const MONTH = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)';
 const STOP = `(?=\\s+(?:on|ref|refno|upi|via|using|dated|from|avl|avbl|bal|txn|not|if|for|at|by|is|has|was|thru|through|in|and|to|credited|debited|towards)\\b|\\s*[.;,(]|\\s*\\n|\\s+-|\\s*$)`;
 const NAME = '([A-Za-z0-9][\\w@&\'*/ -]*?(?:\\.[\\w@-]+)*)';
@@ -63,7 +67,18 @@ const clean = (raw: string) => {
   return s === s.toUpperCase() || s === s.toLowerCase() ? s.toLowerCase().replace(/(^|[\s&-])\p{L}/gu, (x) => x.toUpperCase()).replace(/\b(?:atm|sbi|hdfc|icici|irctc|kfc|pvr|emi|bses|lic)\b/gi, (x) => x.toUpperCase()) : s;
 };
 
+/** "To: SAFE A. DEPO***" on a line of its own. */
+const labelled = (body: string, type: TxType) => {
+  for (const label of type === 'income' ? ['from', 'sender', 'by'] : ['to', 'at', 'merchant', 'beneficiary', 'biller', 'payee']) {
+    const name = new RegExp(`^\\s*${label}(?: name)?\\s*:\\s*(.+)$`, 'im').exec(body)?.[1].trim();
+    if (name && /[A-Za-z]{2}/.test(name) && !notName.test(name)) return clean(name);
+  }
+  return '';
+};
+
 const who = (body: string, type: TxType) => {
+  const line = labelled(body, type);
+  if (line) return line;
   const credited = /;\s*([A-Za-z][\w .&'*-]{1,40}?)\s+credited/i.exec(body);
   if (type === 'expense' && credited) return clean(credited[1]);
   const info = /\b(?:info|upi)[:/ -]+(?:upi|p2[am]|imps|neft)?\/?\d*\/([A-Za-z][\w &'@-]+)/i.exec(body);
@@ -88,8 +103,9 @@ export const parseMessage = (body: string): Found | null => {
   if (IGNORE.some((re) => re.test(text))) return null;
   const out = text.search(OUT);
   const inn = text.search(IN);
-  if (out < 0 && inn < 0) return null;
-  const type: TxType = inn >= 0 && (out < 0 || inn < out || /\b(?:refund(?:ed)?|reversed|reversal)\b/i.test(text)) ? 'income' : 'expense';
+  const moved = out < 0 && inn < 0 && LABEL.test(text) ? MOVED.exec(text) : null;
+  if (out < 0 && inn < 0 && !moved) return null;
+  const type: TxType = moved ? (moved[2] ? 'income' : 'expense') : inn >= 0 && (out < 0 || inn < out || /\b(?:refund(?:ed)?|reversed|reversal)\b/i.test(text)) ? 'income' : 'expense';
   for (const m of text.matchAll(AMOUNT)) {
     const before = text.slice(Math.max(0, m.index - 28), m.index);
     if (/\b(?:bal|balance|lmt|limit|outstanding|avl|avbl|available)\b[^\d]*$/i.test(before)) continue;
@@ -103,12 +119,16 @@ export const parseMessage = (body: string): Found | null => {
   return null;
 };
 
+/** Raised when the reader learns new wordings, so messages it passed over before get a second look. */
+export const READER = 2;
+const learned = (body: string) => !OUT.test(body) && !IN.test(body) && !!parseMessage(body);
+
 const KEYWORDS: [RegExp, string][] = [
-  [/swiggy|zomato|domino|pizza|kfc|mcdonald|burger|restaurant|eatclub|blinkit|zepto|bigbasket|instamart|grocer|bakery/i, 'food'],
-  [/starbucks|coffee|cafe|chaayos|chai/i, 'coffee'], [/\b(?:uber|ola|rapido|metro|fastag|petrol|fuel|hpcl|bpcl|indian ?oil|parking)\b/i, 'taxi'],
+  [/swiggy|zomato|domino|pizza|kfc|mcdonald|burger|restaurant|eatclub|blinkit|zepto|bigbasket|instamart|grocer|bakery|hunger ?sta|jahez|talabat|keeta|mrsool|to ?you|panda|lulu|tamimi|othaim|danube|carrefour/i, 'food'],
+  [/starbucks|coffee|cafe|chaayos|chai/i, 'coffee'], [/\b(?:uber|bolt|careem|jeeny|kaiian|ola|rapido|metro|fastag|petrol|fuel|hpcl|bpcl|indian ?oil|parking)\b/i, 'taxi'],
   [/netflix|spotify|hotstar|prime video|youtube|zee5|sonyliv|icloud|google one|chatgpt|openai|claude/i, 'subs'],
-  [/amazon|flipkart|myntra|ajio|meesho|nykaa|decathlon|ikea|dmart|reliance (?:digital|trends)/i, 'shopping'],
-  [/airtel|\bjio\b|\bvi\b|vodafone|bsnl|electric|bescom|tneb|water board|broadband|\bgas\b|recharge/i, 'utilities'],
+  [/amazon|\bnoon\b|shein|temu|jarir|flipkart|myntra|ajio|meesho|nykaa|decathlon|ikea|dmart|reliance (?:digital|trends)/i, 'shopping'],
+  [/airtel|\bjio\b|\bvi\b|vodafone|bsnl|electric|bescom|tneb|water board|broadband|\bgas\b|recharge|\b(?:stc|mobily|zain)\b/i, 'utilities'],
   [/pharm|apollo|hospital|clinic|medplus|1mg|netmeds|diagnos/i, 'health'], [/irctc|makemytrip|goibibo|indigo|air india|redbus|oyo|airbnb|yatra/i, 'travel'],
   [/bookmyshow|pvr|inox|steam|playstation/i, 'fun'], [/cult\.?fit|gym|fitness/i, 'gym'], [/school|college|university|udemy|coursera/i, 'education'],
   [/\brent\b/i, 'rent'], [/\b(?:emi|loan|bajaj fin)/i, 'emi'],
@@ -133,16 +153,16 @@ const sameAs = (p: Pending, k: Known) => {
   return k.msg.slice(0, k.msg.lastIndexOf('|')) !== p.sender && Math.abs(sentAt(k.msg) - p.at) <= 10 * 60e3;
 };
 
-export type Context = { transactions: Transaction[]; categories: Category[]; currency: string; seen: Record<string, number>; pending: Pending[] };
+export type Context = { transactions: Transaction[]; categories: Category[]; currency: string; seen: Record<string, number>; pending: Pending[]; /** Look again at messages an older reader passed over. */ again?: boolean };
 /** Turns messages into entries to review, oldest first. Messages already handled are left out. */
 export const collect = (messages: Message[], x: Context) => {
-  const done = new Set([...Object.keys(x.seen), ...x.pending.map((p) => p.id), ...x.transactions.flatMap((t) => (t.msg ? [t.msg] : []))]);
+  const done = new Set([...x.pending.map((p) => p.id), ...x.transactions.flatMap((t) => (t.msg ? [t.msg] : []))]);
   const known: Known[] = [...x.transactions, ...x.pending.map((p) => ({ ...p, msg: p.id }))];
   const found: Pending[] = [];
   const seen: Record<string, number> = {};
   for (const m of [...messages].sort((a, b) => a.at - b.at)) {
     const id = messageId(m);
-    if (done.has(id)) continue;
+    if (done.has(id) || (id in x.seen && !(x.again && learned(m.body)))) continue;
     done.add(id);
     seen[id] = m.at;
     const f = parseMessage(m.body);

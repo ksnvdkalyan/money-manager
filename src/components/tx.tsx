@@ -6,8 +6,10 @@ import Animated from 'react-native-reanimated';
 import { fmtSmart, relDay } from '../lib/dates';
 import type { groupByDate } from '../lib/reports';
 import type { Transaction } from '../lib/types';
-import { useStore } from '../store';
+import { useSettings, useStore } from '../store';
+import { toast } from './feedback';
 import { fadeOut, layout } from './motion';
+import { justSwiped, SwipeRow } from './SwipeRow';
 import { useColors } from './theme';
 import { Card, Divider, Icon, Press, T, Tile, useCategory, useMoney } from './ui';
 
@@ -39,6 +41,12 @@ export function PlanMark({ note, categoryId, image, size = 48 }: { note: string;
   );
 }
 
+/** Deletes at once and offers to take it back. */
+export const removeTx = (t: Transaction) => {
+  useStore.getState().deleteTx(t.id);
+  toast('Transaction deleted', { label: 'Undo', run: () => useStore.getState().restoreTx(t) });
+};
+
 export function TxRow({ t, showDate, onOpen }: { t: Transaction; showDate?: boolean; onOpen?: () => void }) {
   const c = useColors();
   const money = useMoney();
@@ -46,8 +54,10 @@ export function TxRow({ t, showDate, onOpen }: { t: Transaction; showDate?: bool
   const sub = [showDate && fmtSmart(t.date), t.note].filter(Boolean).join(' · ');
   const inc = t.type === 'income';
   const image = useStore((s) => (t.planId ? s.plans.find((p) => p.id === t.planId)?.image : undefined));
-  return (
-    <Press scale={0.985} onPress={() => { onOpen?.(); router.push({ pathname: '/add', params: { id: t.id } }); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 14, paddingVertical: 11, minHeight: 68 }}>
+  const { swipeActions } = useSettings();
+  const open = () => { onOpen?.(); router.push({ pathname: '/add', params: { id: t.id } }); };
+  const row = (
+    <Press scale={0.985} onPress={() => { if (!justSwiped()) open(); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 14, paddingVertical: 11, minHeight: 68 }}>
       {image ? <PlanMark note={t.note} categoryId={t.categoryId} image={image} size={46} /> : <Tile cat={cat} size={46} />}
       <View style={{ flex: 1, gap: 2 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
@@ -59,6 +69,7 @@ export function TxRow({ t, showDate, onOpen }: { t: Transaction; showDate?: bool
       <T w="s" color={inc ? c.income : c.expense}>{money(inc ? t.amount : -t.amount, 'always')}</T>
     </Press>
   );
+  return swipeActions ? <SwipeRow onEdit={open} onDelete={() => { onOpen?.(); removeTx(t); }}>{row}</SwipeRow> : row;
 }
 
 export function DayGroup({ g }: { g: ReturnType<typeof groupByDate>[number] }) {

@@ -15,7 +15,7 @@ export type WidgetData = { month: MonthProps; week: WeekProps; upcoming: Upcomin
 export const WIDGETS = [
   { id: 'MonthWidget', key: 'month', title: 'This month', text: 'What you spent, and how much of your limit is left.' },
   { id: 'WeekWidget', key: 'week', title: 'Last 7 days', text: 'Spending for each day, side by side.' },
-  { id: 'UpcomingWidget', key: 'upcoming', title: 'Upcoming payments', text: 'The next three subscriptions and bills.' },
+  { id: 'UpcomingWidget', key: 'upcoming', title: 'Upcoming payments', text: 'Your next subscriptions and bills.' },
 ] as const;
 
 const short = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
@@ -47,7 +47,7 @@ export const widgetData = (d: Data, look: Look, today: string): WidgetData => {
     week: { ...look, title: `${fmtDay(from)} to ${fmtDay(today)}`, total: money(week), bars: days.map((k, i) => ({ key: k, day: DAYS[weekday(k)][0], size: most && !st.hideBalance ? spent[i] / most : 0 })) },
     upcoming: {
       ...look, title: 'Upcoming payments', total: soon.length ? `${money(soon.reduce((a, p) => a + p.amount, 0))} by ${fmtDay(addDays(today, 30))}` : '',
-      items: open.slice(0, 3).map((p) => ({ key: p.key, name: short(name(p), 22), detail: `${money(p.amount)} · ${fmtSmart(p.date, today)}${p.status === 'overdue' ? ', overdue' : ''}` })),
+      items: open.slice(0, 6).map((p) => ({ key: p.key, name: short(name(p), 22), detail: `${money(p.amount)} · ${fmtSmart(p.date, today)}${p.status === 'overdue' ? ', overdue' : ''}` })),
     },
   };
 };

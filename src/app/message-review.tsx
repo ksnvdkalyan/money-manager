@@ -6,15 +6,11 @@ import { fmtSmart } from '../lib/dates';
 import type { Pending } from '../lib/sms';
 import { useSms } from '../sms/store';
 import { approve } from '../sms/sync';
+import { ignore } from '../components/EditTx';
 import { toast } from '../components/feedback';
 import { fadeOut, layout } from '../components/motion';
 import { useColors } from '../components/theme';
 import { Button, Card, Empty, Icon, Press, s, Screen, T, Tile, useCategory, useMoney } from '../components/ui';
-
-const ignore = (p: Pending) => {
-  useSms.getState().drop([p.id]);
-  toast('Ignored', { label: 'Undo', run: () => useSms.setState((x) => ({ pending: [...x.pending, p] })) });
-};
 
 function Item({ p }: { p: Pending }) {
   const c = useColors();

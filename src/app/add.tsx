@@ -11,28 +11,32 @@ import { useSms } from '../sms/store';
 import { useStore } from '../store';
 import { toast } from '../components/feedback';
 import { tick } from '../components/haptics';
+import { EditTx } from '../components/EditTx';
 import { NO_REPEAT, RepeatFields, type Rep } from '../components/Repeat';
 import { PlanIcon } from '../components/PlanIcon';
 import { DateSheet, Keypad, Sheet } from '../components/Sheet';
 import { font, tint, useColors } from '../components/theme';
 import { Button, Icon, IconButton, Press, s, Screen, T, Tile, useMoney } from '../components/ui';
 
+/** Opens the keypad for a new entry, and the edit form for one that exists or was found in a message. */
 export default function Add() {
+  const q = useLocalSearchParams<{ id?: string; message?: string }>();
+  const [old] = useState(() => useStore.getState().transactions.find((t) => t.id === q.id));
+  const [draft] = useState(() => useSms.getState().pending.find((p) => p.id === q.message));
+  return old || draft ? <EditTx old={old} draft={draft} /> : <NewTx />;
+}
+
+function NewTx() {
   const c = useColors();
   const money = useMoney();
   const { bottom } = useSafeAreaInsets();
-  const q = useLocalSearchParams<{ id?: string; message?: string; date?: string; type?: TxType }>();
+  const q = useLocalSearchParams<{ date?: string; type?: TxType }>();
   const store = useStore();
-  const [old] = useState(() => store.transactions.find((t) => t.id === q.id));
-  // Opened from a message that has not been added yet.
-  const [draft] = useState(() => useSms.getState().pending.find((p) => p.id === q.message));
-  const start = old ?? draft;
-  const foreign = draft?.warn === 'currency' ? `${draft.currency} ${draft.amount}` : '';
-  const [type, setType] = useState<TxType>(start?.type ?? (q.type === 'income' ? 'income' : 'expense'));
-  const [categoryId, setCategory] = useState(start?.categoryId);
-  const [expr, setExpr] = useState(start && !foreign ? String(start.amount) : '');
-  const [note, setNote] = useState(foreign ? [draft?.note, foreign].filter(Boolean).join(', ') : (start?.note ?? ''));
-  const [date, setDate] = useState(start?.date ?? (isValidKey(q.date) ? q.date : todayKey()));
+  const [type, setType] = useState<TxType>(q.type === 'income' ? 'income' : 'expense');
+  const [categoryId, setCategory] = useState<string>();
+  const [expr, setExpr] = useState('');
+  const [note, setNote] = useState('');
+  const [date, setDate] = useState(isValidKey(q.date) ? q.date : todayKey());
   const [rep, setRep] = useState<Rep>(NO_REPEAT);
   const [image, setImage] = useState<string>();
   const [sheet, setSheet] = useState<'date' | 'repeat' | null>(null);
@@ -50,26 +54,18 @@ export default function Add() {
     if (!categoryId || amount <= 0 || saved.current) return;
     saved.current = true;
     const t = { type, amount, categoryId, note: note.trim(), date };
-    if (old) store.updateTx(old.id, t);
-    else if (repeats || future) {
+    if (repeats || future) {
       const { date: startDate, ...rest } = t;
       store.addPlan({ ...rest, ...rep, image, startDate }, true);
       toast(future ? `Planned for ${fmtSmart(date)}` : `Saved. Repeats ${describeFreq(rep).toLowerCase()}`);
-    } else store.addTx(draft ? { ...t, msg: draft.id } : t);
-    if (draft) useSms.getState().drop([draft.id]);
+    } else store.addTx(t);
     tick('done');
     router.back();
-  };
-  const remove = () => {
-    if (!old) return;
-    store.deleteTx(old.id);
-    router.back();
-    toast('Deleted', { label: 'Undo', run: () => useStore.getState().restoreTx(old) });
   };
 
   const tool = { flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 42, paddingHorizontal: 13, borderRadius: 12, backgroundColor: c.raised } as const;
   return (
-    <Screen scroll={false} title={`${old ? 'Edit' : 'Add'} ${type}`} right={old && <IconButton icon="trash-can-outline" label="Delete transaction" color={c.danger} onPress={remove} />}>
+    <Screen scroll={false} title={`Add ${type}`}>
       <KeyboardAvoidingView behavior={Platform.OS === 'web' ? undefined : 'padding'} style={{ flex: 1 }}>
         <View style={[s.wide, { flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 14 }]}>
           {(['income', 'expense'] as const).map((k) => {
@@ -96,7 +92,7 @@ export default function Add() {
                 setCategory(x.id);
                 setTimeout(() => grid.current?.scrollTo({ y: Math.max(0, Math.floor(i / 4) - 1) * 97, animated: true }), 280);
               }} style={{ width: '25%', alignItems: 'center', gap: 7, paddingHorizontal: 2 }}>
-                <View style={{ opacity: categoryId && !on ? 0.5 : 1 }}><Tile cat={x} size={60} on={on} /></View>
+                <Tile cat={x} size={60} on={on} />
                 <T v="small" w={on ? 's' : 'r'} numberOfLines={1} color={on ? c.text : c.sub}>{x.name}</T>
               </Press>
             );
@@ -113,12 +109,10 @@ export default function Add() {
             <View style={[s.wide, { paddingHorizontal: 14, paddingTop: 14, gap: 8 }]}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Press onPress={() => setSheet('date')} accessibilityLabel={`Date, ${fmtSmart(date)}`} style={tool}><Icon name="calendar" size={18} color={c.text} /><T w="m" style={{ fontSize: 14 }}>{date === todayKey() ? 'Today' : relDay(date) === 'Yesterday' ? 'Yesterday' : fmtSmart(date)}</T></Press>
-                {!old && (
-                  <Press onPress={() => setSheet('repeat')} accessibilityLabel={`Repeat, ${repeats ? describeFreq(rep) : 'off'}`} style={[tool, repeats && { backgroundColor: c.accent }]}>
-                    <Icon name="repeat" size={18} color={repeats ? c.onAccent : c.text} />
-                    {repeats && <T w="m" color={c.onAccent} style={{ fontSize: 14 }}>{rep.interval > 1 ? describeFreq(rep) : { once: '', day: 'Daily', week: 'Weekly', month: 'Monthly', year: 'Yearly' }[rep.freq]}</T>}
-                  </Press>
-                )}
+                <Press onPress={() => setSheet('repeat')} accessibilityLabel={`Repeat, ${repeats ? describeFreq(rep) : 'off'}`} style={[tool, repeats && { backgroundColor: c.accent }]}>
+                  <Icon name="repeat" size={18} color={repeats ? c.onAccent : c.text} />
+                  {repeats && <T w="m" color={c.onAccent} style={{ fontSize: 14 }}>{rep.interval > 1 ? describeFreq(rep) : { once: '', day: 'Daily', week: 'Weekly', month: 'Monthly', year: 'Yearly' }[rep.freq]}</T>}
+                </Press>
                 <View style={{ flex: 1 }}>
                   <T numberOfLines={1} adjustsFontSizeToFit w="m" color={expr ? color : c.faint} style={{ fontSize: 32, textAlign: 'right' }} accessibilityLabel={`Amount ${money(amount)}`}>{money(amount)}</T>
                   {/\d[+-]/.test(expr) && <T v="small" style={{ textAlign: 'right' }}>{expr.replace(/[+-]/g, ' $& ')}</T>}
@@ -127,7 +121,7 @@ export default function Add() {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <TextInput value={note} onChangeText={setNote} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)} placeholder="Add a note (optional)" accessibilityLabel="Note" placeholderTextColor={c.sub} returnKeyType="done" maxLength={200} style={{ flex: 1, minHeight: 46, fontSize: 16, fontFamily: font.r, color: c.text, paddingHorizontal: 4, borderTopWidth: 1, borderColor: c.line }} />
               </View>
-              {(Platform.OS === 'web' || !typing) && <Keypad expr={expr} onChange={setExpr} onOk={save} okLabel={old ? 'Save' : 'OK'} disabled={amount <= 0} />}
+              {(Platform.OS === 'web' || !typing) && <Keypad expr={expr} onChange={setExpr} onOk={save} disabled={amount <= 0} />}
             </View>
           </Animated.View>
         )}

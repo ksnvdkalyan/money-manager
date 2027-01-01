@@ -27,21 +27,29 @@ Track what you spend, turn bank messages into transactions, see every subscripti
 
 | | File | How to install |
 | --- | --- | --- |
-| **Android** | [money-manager.apk](../../releases/latest/download/money-manager.apk) | Open it on your phone. Android asks you to allow installs from your browser the first time. |
+| **Android** | [money-manager.apk](../../releases/latest/download/money-manager.apk) | Open it on your phone. Android asks you to allow installs from your browser the first time. If Play Protect blocks it, see [below](#if-android-blocks-the-install). |
 | **iPhone** | [money-manager-ios-unsigned.ipa](../../releases/latest/download/money-manager-ios-unsigned.ipa) | Apple does not let an iPhone open this file directly. Sign it with your own Apple ID using [AltStore](https://altstore.io) or [Sideloadly](https://sideloadly.io). With a free Apple ID it needs refreshing every 7 days. |
 | **iOS Simulator** | [money-manager-ios-simulator.zip](../../releases/latest/download/money-manager-ios-simulator.zip) | On a Mac with Xcode, unzip it and drag the app onto a running simulator. |
 
 Installing on iPhones without these steps needs a paid Apple Developer account, through TestFlight or the App Store.
 
+### If Android blocks the install
+
+Play Protect blocks apps from outside the Play Store that can read text messages, in some countries without an "install anyway" choice. Installing from a computer still works. Turn on **USB debugging** in the phone's developer options, connect the cable, and run this with Google's [platform tools](https://developer.android.com/tools/releases/platform-tools):
+
+```bash
+adb install -r money-manager.apk
+```
+
 ## What it does
 
-- **Home** shows the month's total and every transaction grouped by day. Swipe to change month, or search across everything.
+- **Home** shows the month's total and every transaction grouped by day. Swipe to change month, or search across everything. In **Settings > General settings** you can make a swipe on a transaction edit or delete it, with a few seconds to undo.
 - **Add** has a keypad that can add and subtract, and can repeat an expense daily, weekly, monthly, yearly or on your own schedule.
 - **Calendar** shows daily spending and planned payments together: what is paid, what is overdue and what is next. Give any subscription your own icon.
 - **Reports** break down spending and income by category, for any period.
 - **Compare** sets two weeks, months, years or custom ranges side by side. A part-finished month is compared over the same number of days.
 - **Read from messages** turns your bank's text messages into transactions, on Android. [How it works](#read-from-messages).
-- **Widgets** put this month's spending, the last 7 days or upcoming payments on your home screen.
+- **Widgets** put this month's spending, the last 7 days or upcoming payments on your home screen, at any size.
 - **Share** a report as an image, a PDF or a CSV.
 - **Plan** covers savings goals, subscriptions, EMIs, monthly budgets and a month-end forecast.
 - **Settings** include categories, widgets, dark and light themes, any button color you like, 43 currencies, number formats, import, export and reset.
@@ -57,7 +65,7 @@ Available from version 1.1.0. It is off until you turn it on in **Settings > Rea
 | **Read messages since** | How far back to look. |
 | **Need approval to add** | On: each payment waits for you to add, edit or ignore it. Off: payments are added straight away, except possible duplicates and amounts in another currency. |
 
-Anything added can be edited later like any other transaction. One-time passwords, failed payments, bills and offers are skipped. The reader was written around common Indian bank messages, so check the first few it finds.
+Anything added can be edited later like any other transaction. One-time passwords, failed payments, bills and offers are skipped. The reader was written around common Indian bank messages and also knows several Saudi ones, so check the first few it finds. Each update looks again at chosen senders' messages that an older version did not understand.
 
 **If Android blocks the permission:** this can happen because the app did not come from a store. Open the app's page in your phone's settings, tap the three dots, choose **Allow restricted settings**, then allow SMS under Permissions.
 
@@ -67,7 +75,7 @@ Anything added can be edited later like any other transaction. One-time password
 
 Everything is stored on your phone. There is no account, and nothing is sent anywhere unless you share it, export it or turn on Google Drive backup. Messages are read on the phone, and once you choose senders, only theirs are read. Their text is kept only while a payment waits for review, and is left out of backups and exports. Read the [privacy policy](docs/privacy.md).
 
-Google Drive backup is built in, but needs a free Google client ID first. [Set it up](docs/google-drive.md).
+Google Drive backup saves a copy every day to a Money Manager folder on your Drive. It is built in, but needs a free Google client ID first. [Set it up](docs/google-drive.md).
 
 ## Run it from source
 

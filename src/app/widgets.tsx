@@ -11,19 +11,19 @@ import { currentWidgets, syncWidgets } from '../widgets/sync';
 const Month = ({ p, c }: { p: MonthProps; c: Palette }) => (
   <>
     <T color={c.sub} style={{ fontSize: 13 }}>{p.title}</T>
-    <T color={c.text} w="b" numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 26 }}>{p.spent}</T>
-    {!!p.limit && <View style={{ width: 130, height: 6, borderRadius: 3, marginVertical: 6, backgroundColor: c.track }}><View style={{ width: Math.max(6, 130 * p.used), height: 6, borderRadius: 3, backgroundColor: c.accent }} /></View>}
+    <T color={c.text} w="b" numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 36 }}>{p.spent}</T>
+    {!!p.limit && <View style={{ height: 8, borderRadius: 4, marginTop: 22, marginBottom: 6, overflow: 'hidden', backgroundColor: c.track }}><View style={{ width: `${Math.max(3, 100 * p.used)}%`, height: 8, borderRadius: 4, backgroundColor: c.accent }} /></View>}
     <T color={c.sub} style={{ fontSize: 12 }} numberOfLines={1}>{p.limit || `Balance ${p.balance}`}</T>
   </>
 );
 const Week = ({ p, c }: { p: WeekProps; c: Palette }) => (
   <>
     <T color={c.sub} style={{ fontSize: 12 }}>{p.title}</T>
-    <T color={c.text} w="b" numberOfLines={1} style={{ fontSize: 20, marginBottom: 6 }}>{p.total}</T>
+    <T color={c.text} w="b" numberOfLines={1} style={{ fontSize: 24, marginBottom: 12 }}>{p.total}</T>
     <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
       {p.bars.map((b) => (
-        <View key={b.key} style={{ width: 30, alignItems: 'center', gap: 2 }}>
-          <View style={{ width: 16, height: Math.max(3, b.size * 38), borderRadius: 4, backgroundColor: b.size ? c.accent : c.track }} />
+        <View key={b.key} style={{ flex: 1, alignItems: 'center', gap: 3 }}>
+          <View style={{ width: '58%', height: Math.max(4, b.size * 54), borderRadius: 7, backgroundColor: b.size ? c.accent : c.track }} />
           <T color={c.sub} style={{ fontSize: 11 }}>{b.day}</T>
         </View>
       ))}
@@ -35,7 +35,7 @@ const Upcoming = ({ p, c }: { p: UpcomingProps; c: Palette }) => (
     <T color={c.accentText} w="b" style={{ fontSize: 13 }}>{p.title}</T>
     {!!p.total && <T color={c.sub} style={{ fontSize: 12 }}>{p.total}</T>}
     {!p.items.length && <T color={c.text} style={{ fontSize: 14 }}>Nothing to pay soon</T>}
-    {p.items.map((x) => (
+    {p.items.slice(0, 3).map((x) => (
       <View key={x.key} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 8 }}>
         <View style={{ width: 4, height: 32, borderRadius: 2, backgroundColor: c.accent }} />
         <View><T color={c.text} w="b" numberOfLines={1} style={{ fontSize: 14 }}>{x.name}</T><T color={c.sub} numberOfLines={1} style={{ fontSize: 12 }}>{x.detail}</T></View>
@@ -63,7 +63,7 @@ export default function Widgets() {
       {WIDGETS.map((w) => (
         <Section key={w.id} title={w.title}>
           <Card style={{ padding: 16, gap: 14 }}>
-            <View style={{ alignSelf: 'center', width: 250, backgroundColor: d[w.key][mode].bg, borderRadius: 22, padding: 16, borderWidth: 1, borderColor: c.line }}>
+            <View style={{ alignSelf: 'center', width: '100%', maxWidth: 330, backgroundColor: d[w.key][mode].bg, borderRadius: 22, padding: 16, borderWidth: 1, borderColor: c.line }}>
               {w.key === 'month' ? <Month p={d.month} c={d.month[mode]} /> : w.key === 'week' ? <Week p={d.week} c={d.week[mode]} /> : <Upcoming p={d.upcoming} c={d.upcoming[mode]} />}
             </View>
             <T v="sub" style={{ textAlign: 'center' }}>{w.text}</T>
@@ -71,7 +71,7 @@ export default function Widgets() {
           </Card>
         </Section>
       ))}
-      <T v="sub" style={{ lineHeight: 20, paddingHorizontal: 4 }}>{Platform.OS === 'web' ? 'Widgets work in the phone app.' : STEPS} Widgets follow your theme and button color, and hide amounts when you do. They update when you use the app.</T>
+      <T v="sub" style={{ lineHeight: 20, paddingHorizontal: 4 }}>{Platform.OS === 'web' ? 'Widgets work in the phone app.' : STEPS} Widgets follow your theme and button color, and hide amounts when you do. They fill whatever size you drag them to, and update when you use the app.</T>
     </Screen>
   );
 }

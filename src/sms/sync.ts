@@ -1,4 +1,4 @@
-import { collect, isDue, senderKey, type Message, type Pending } from '../lib/sms';
+import { collect, isDue, READER, senderKey, type Message, type Pending } from '../lib/sms';
 import { useStore } from '../store';
 import { addresses, allowed, read } from './native';
 import { useSms } from './store';
@@ -21,7 +21,7 @@ export const approve = (list: Pending[]) => {
 const take = (messages: Message[], review: boolean) => {
   const s = useSms.getState();
   const { transactions, categories, settings, addTx } = useStore.getState();
-  const { found, seen } = collect(messages, { transactions, categories, currency: settings.currency, seen: s.seen, pending: s.pending });
+  const { found, seen } = collect(messages, { transactions, categories, currency: settings.currency, seen: s.seen, pending: s.pending, again: s.reader < READER });
   const wait = found.filter((p) => review || p.warn);
   const add = found.filter((p) => !wait.includes(p));
   add.forEach((p) => addTx(toTx(p)));
@@ -39,14 +39,14 @@ export const syncMessages = (force = false) => {
 const run = async (force: boolean): Promise<Result | null> => {
   const s = useSms.getState();
   const now = Date.now();
-  if (!s.on || !s.senders.length || !(force || isDue(s.when, s.last, now)) || !(await allowed())) return null;
+  if (!s.on || !s.senders.length || !(force || s.reader < READER || isDue(s.when, s.last, now)) || !(await allowed())) return null;
   // Older messages were handled by earlier checks. The overlap picks up late arrivals and newly chosen senders.
   const from = Math.max(s.since, (s.last ?? s.since) - 45 * DAY);
   const mine = (await addresses(from)).filter((a) => s.senders.includes(senderKey(a)));
   const messages = mine.length ? await read(from, mine, 5000) : [];
   const { added, wait, seen } = take(messages, useSms.getState().approve);
   useSms.setState((x) => ({
-    last: now, pending: [...x.pending, ...wait],
+    last: now, reader: READER, pending: [...x.pending, ...wait],
     seen: Object.fromEntries(Object.entries({ ...x.seen, ...seen }).filter(([, at]) => at >= from - DAY)),
   }));
   return { added, waiting: wait.length };

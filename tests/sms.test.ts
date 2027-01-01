@@ -26,6 +26,11 @@ const YES: [string, 'expense' | 'income', number, string, string?][] = [
   ['Paid Rs.240 to Dr. Mehta Clinic from a/c XX12', 'expense', 240, 'Dr Mehta Clinic'],
   ['Dear Customer, your account 1234 is credited with INR 120.50 towards interest.', 'income', 120.5, 'Interest', 'INR'],
   ['Money received! Rs 300 from Anil at 10:15 AM in your wallet. Never share your OTP with anyone.', 'income', 300, 'Anil'],
+  ['Outgoing IPS local transfer\nFrom:*1234\nTo:SAMPLE A. STOR***\nAmount:5001 SAR\nBy:EXAMPLE NATIONAL BANK\nIBAN:*5678\nOn:01/01/27 11:26', 'expense', 5001, 'Sample A. Stor', 'SAR'],
+  ['Incoming local transfer\nFrom:OMAR K. ALI\nTo:*1234\nAmount:SAR 1,200.50\nBy:EXAMPLE BANK\nOn:01/01/27 09:10', 'income', 1200.5, 'Omar K. Ali', 'SAR'],
+  ['POS Purchase\nAmount 25 SAR\nAt BOLT EU\nCard *1234\nOn 17/12/26 10:00', 'expense', 25, 'Bolt Eu', 'SAR'],
+  ['Local Internet purchase\nAmount 135.75 SAR\nAt: NOON\nBalance 900 SAR', 'expense', 135.75, 'Noon', 'SAR'],
+  ['SADAD bill payment\nBiller: ELECTRICITY CO\nAmount: 210 SR', 'expense', 210, 'Electricity Co', 'SAR'],
 ];
 test('bank messages become transactions', () => {
   for (const [body, type, amount, note, currency] of YES) assert.deepEqual(parseMessage(body), { type, amount, note, currency }, body);
@@ -39,7 +44,7 @@ test('messages that are not finished payments are ignored', () => {
     'Rs 649 will be debited from your account on 05-Jan-27 for NETFLIX autopay.', 'Ravi has requested Rs 200 from you on UPI. Approve the request to pay.',
     'Your credit card bill of Rs 12,340 is due on 10-Jan-27. Minimum amount due Rs 620.', 'Your electricity bill of Rs 1,420 has been generated. Pay by 12 Jan.',
     'Payment of Rs 5,000 received towards your HDFC Bank Credit Card XX1234. Thank you.', 'You are eligible for a pre-approved loan of Rs 5,00,000. Apply now!',
-    'Flat Rs 200 off on orders above Rs 999. Use code NEWYEAR. Get it delivered today, order sent in 10 min', 'Your parcel has been sent and arrives tomorrow.', 'Happy new year! See you at 8', 'Avl Bal in A/c XX1234 is Rs 9,000.00 as on 01-Jan-27',
+    'Flat Rs 200 off on orders above Rs 999. Use code NEWYEAR. Get it delivered today, order sent in 10 min', 'Your parcel has been sent and arrives tomorrow.', 'Happy new year! See you at 8', 'Outgoing transfer limit changed\nFrom today you can send more', 'Outgoing IPS local transfer\nAmount:50 SAR\nDeclined', 'Avl Bal in A/c XX1234 is Rs 9,000.00 as on 01-Jan-27',
     '',
   ]) assert.equal(parseMessage(body), null, body);
 });
@@ -65,6 +70,13 @@ test('each message is used once', () => {
   assert.equal(collect([msg(swiggy)], ctx({ seen: a.seen })).found.length, 0);
   assert.equal(collect([msg(swiggy)], ctx({ pending: a.found })).found.length, 0);
   assert.equal(collect([msg(swiggy)], ctx({ transactions: [tx({ msg: a.found[0].id, amount: 999 })] })).found.length, 0);
+});
+
+test('messages an older reader passed over are found after an update', () => {
+  const missed = msg(YES.find(([b]) => b.startsWith('Outgoing'))![0], at(11), 'EXAMPLEBANK');
+  const seen = { [`EXAMPLEBANK|${missed.at}`]: missed.at, [`HDFCBK|${at(10)}`]: at(10) };
+  assert.equal(collect([missed, msg(swiggy)], ctx({ seen })).found.length, 0);
+  assert.deepEqual(collect([missed, msg(swiggy)], ctx({ seen, again: true })).found.map((p) => p.amount), [5001], 'ignored payments stay ignored');
 });
 
 test('possible duplicates and other currencies ask for a look', () => {

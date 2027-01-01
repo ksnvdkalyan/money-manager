@@ -52,6 +52,8 @@ export type Settings = {
   symbolAfter: boolean;
   haptics: boolean;
   hideBalance: boolean;
+  /** Swiping a transaction edits or deletes it instead of changing the month. */
+  swipeActions: boolean;
   autoBackup: boolean;
 };
 
