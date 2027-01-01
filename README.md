@@ -20,8 +20,20 @@ Track what you spend, turn bank messages into transactions, see every subscripti
   <img src="docs/screenshots/message-review.jpg" width="24%" alt="Review: add, edit or ignore each payment found">
   <img src="docs/screenshots/widget.jpg" width="24%" alt="This month's spending as an iPhone home screen widget">
 </p>
+<p>
+  <img src="docs/screenshots/edit.jpg" width="24%" alt="Edit transaction: type, amount, name, date and every category">
+  <img src="docs/screenshots/backup.jpg" width="24%" alt="Google Drive backup: account, daily backup and saved copies">
+</p>
 
 *Screenshots use made-up data.*
+
+## What's new
+
+- **1.2.2** Backing up by hand while the daily backup runs now saves one copy instead of several.
+- **1.2.1** Google Drive backup is switched on.
+- **1.2.0** Widgets fill any size, there is a new edit screen, swipes can edit or delete, and more bank transfer messages are understood.
+
+Full notes for every version are on the [releases page](../../releases).
 
 ## Download
 
@@ -45,11 +57,13 @@ adb install -r money-manager.apk
 
 - **Home** shows the month's total and every transaction grouped by day. Swipe to change month, or search across everything. In **Settings > General settings** you can make a swipe on a transaction edit or delete it, with a few seconds to undo.
 - **Add** has a keypad that can add and subtract, and can repeat an expense daily, weekly, monthly, yearly or on your own schedule.
+- **Edit** any transaction on one screen, with its type, amount, name, date and every category in view.
 - **Calendar** shows daily spending and planned payments together: what is paid, what is overdue and what is next. Give any subscription your own icon.
 - **Reports** break down spending and income by category, for any period.
 - **Compare** sets two weeks, months, years or custom ranges side by side. A part-finished month is compared over the same number of days.
 - **Read from messages** turns your bank's text messages into transactions, on Android. [How it works](#read-from-messages).
 - **Widgets** put this month's spending, the last 7 days or upcoming payments on your home screen, at any size.
+- **Google Drive backup** saves a copy every day to your own Drive. [How it works](#google-drive-backup).
 - **Share** a report as an image, a PDF or a CSV.
 - **Plan** covers savings goals, subscriptions, EMIs, monthly budgets and a month-end forecast.
 - **Settings** include categories, widgets, dark and light themes, any button color you like, 43 currencies, number formats, import, export and reset.
@@ -71,11 +85,21 @@ Anything added can be edited later like any other transaction. One-time password
 
 **On iPhone,** Apple does not let apps read messages. Copy a bank message and use **Paste a message** instead.
 
+## Google Drive backup
+
+Available from version 1.2.1. To turn it on, open **Settings > Google Drive backup**, sign in with Google, then tap **Grant Drive access**.
+
+- **Every day:** a copy is saved the first time you open the app each day. You can switch this off, or tap **Back up now** at any time.
+- **Where it goes:** a folder named Money Manager on your own Drive. The 30 newest copies are kept.
+- **What the app can see:** only the files it made there, and your Google name, email and photo.
+- **Restore:** tap a backup in the list. It replaces everything in the app on that phone.
+- **New phone:** install the app, sign in with the same Google account, allow Drive access, and tap the newest backup.
+
+If you build the app under your own name, it needs [its own Google client ID](docs/google-drive.md).
+
 ## Your data
 
 Everything is stored on your phone. There is no account, and nothing is sent anywhere unless you share it, export it or turn on Google Drive backup. Messages are read on the phone, and once you choose senders, only theirs are read. Their text is kept only while a payment waits for review, and is left out of backups and exports. Read the [privacy policy](docs/privacy.md).
-
-Google Drive backup saves a copy every day to a Money Manager folder on your Drive. Turn it on in **Settings > Google Drive backup**. The app can open only the backups it made, not your other files. If you build the app under your own name, it needs [its own Google client ID](docs/google-drive.md).
 
 ## Run it from source
 
