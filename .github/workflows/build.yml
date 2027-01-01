@@ -92,7 +92,13 @@ jobs:
             adb logcat -d | grep -iE 'glance|expo.modules.widgets|AppWidgetHost' | tail -40 || true
       - uses: actions/upload-artifact@v7
         if: always()
-        with: { name: android-screens, path: '*.png' }
+        with:
+          name: android-screens
+          # Maestro keeps its screenshots in its own folder.
+          path: |
+            *.png
+            ~/.maestro/tests
+          include-hidden-files: true
 
   ios:
     needs: check
