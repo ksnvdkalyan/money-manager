@@ -27,8 +27,11 @@ export const sharePdf = async (name: string, html: string) => {
 };
 
 export const shareImage = async (name: string, view: ComponentRef<typeof View>) => {
-  const uri = await captureRef(view, { format: 'png', quality: 1, result: 'tmpfile', fileName: name.replace(/\.png$/, '-') });
-  await Sharing.shareAsync(uri, { mimeType: 'image/png', dialogTitle: name });
+  const shot = await captureRef(view, { format: 'png', quality: 1, result: 'tmpfile' });
+  // iOS returns a plain path with a random name; the copy is what people see when they save or send it.
+  const f = fresh(name);
+  await new File(shot.startsWith('file://') ? shot : `file://${shot}`).copy(f);
+  await Sharing.shareAsync(f.uri, { mimeType: 'image/png', dialogTitle: name });
 };
 
 export const pickFile = async (): Promise<{ name: string; bytes: Uint8Array } | null> => {
