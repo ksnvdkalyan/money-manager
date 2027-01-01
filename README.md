@@ -65,7 +65,7 @@ Anything added can be edited later like any other transaction. One-time password
 
 ## Your data
 
-Everything is stored on your phone. There is no account, and nothing is sent anywhere unless you share it, export it or turn on Google Drive backup. Messages are read on the phone, only from the senders you choose. Their text is kept only while a payment waits for review, and is left out of backups and exports.
+Everything is stored on your phone. There is no account, and nothing is sent anywhere unless you share it, export it or turn on Google Drive backup. Messages are read on the phone, and once you choose senders, only theirs are read. Their text is kept only while a payment waits for review, and is left out of backups and exports. Read the [privacy policy](docs/privacy.md).
 
 Google Drive backup is built in, but needs a free Google client ID first. [Set it up](docs/google-drive.md).
 
@@ -90,4 +90,4 @@ npm run android   # or: npm run ios
 | `modules/read-sms` | The Android code that reads text messages |
 | `src/store` | App data, saved on the phone in SQLite |
 
-New versions are built by GitHub. See [how to make a release](docs/releasing.md).
+New versions are built by GitHub. See [how to make a release](docs/releasing.md) and [how to share it through Google Play](docs/google-play.md).

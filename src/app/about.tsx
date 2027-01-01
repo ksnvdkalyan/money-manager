@@ -78,7 +78,7 @@ export default function About() {
           <Divider inset={60} />
           <Row icon="account-off-outline" title="No account, ads or tracking" sub="The app works without the internet." />
           <Divider inset={60} />
-          <Row icon="message-lock-outline" title="Messages" sub={canRead ? 'Off until you turn it on. Messages are read on this phone only, and only from the senders you choose.' : 'The app sees only the text you paste.'} />
+          <Row icon="message-lock-outline" title="Messages" sub={canRead ? 'Off until you turn it on. Messages are read on this phone only. Once you choose senders, only theirs are read.' : 'The app sees only the text you paste.'} />
           <Divider inset={60} />
           <Row icon="image-outline" title="Photos" sub="The app sees only the picture you choose for an icon, and keeps a small copy." />
           <Divider inset={60} />
@@ -94,6 +94,8 @@ export default function About() {
         <Section title="More">
           <Card>
             <Row icon="download-outline" title="Latest version" sub="Open the download page" onPress={() => void Linking.openURL(`${repo}/releases/latest`)} />
+            <Divider inset={60} />
+            <Row icon="shield-lock-outline" title="Privacy policy" onPress={() => void Linking.openURL(`${repo}/blob/main/docs/privacy.md`)} />
             <Divider inset={60} />
             <Row icon="github" title="Source code" onPress={() => void Linking.openURL(repo)} />
           </Card>

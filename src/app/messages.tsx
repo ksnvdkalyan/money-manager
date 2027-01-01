@@ -23,7 +23,7 @@ const clock = (t: number) => { const d = new Date(t); return `${fmtFull(toKey(d)
 export default function Messages() {
   const c = useColors();
   const st = useSms();
-  const [sheet, setSheet] = useState<'when' | 'since' | 'blocked' | 'paste' | null>(null);
+  const [sheet, setSheet] = useState<'when' | 'since' | 'consent' | 'blocked' | 'paste' | null>(null);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const close = () => setSheet(null);
@@ -32,10 +32,20 @@ export default function Messages() {
   const save = (p: Parameters<typeof st.set>[0]) => { st.set(p); void scheduleChecks().catch(() => {}); };
   const turn = async (on: boolean) => {
     if (!on) return save({ on });
-    const answer = (await allowed()) ? 'yes' : await askToRead();
+    if (!(await allowed())) return setSheet('consent');
+    start();
+  };
+  // Says what is read before Android asks. Google Play requires this too.
+  const agree = async () => {
+    close();
+    await new Promise((r) => setTimeout(r, SHEET_GAP));
+    const answer = await askToRead();
     if (answer === 'blocked') return setSheet('blocked');
     if (answer === 'no') return toast('Permission is needed to read messages.');
-    save({ on });
+    start();
+  };
+  const start = () => {
+    save({ on: true });
     if (!useSms.getState().senders.length) router.push('/message-senders');
   };
   const check = async () => {
@@ -94,6 +104,10 @@ export default function Messages() {
 
       <PickSheet open={sheet === 'when'} onClose={close} title="When to check" value={st.when} onPick={(when) => save({ when })} options={WHEN} note="For daily and weekly, Android chooses the exact time to save battery. Opening the app also catches up." />
       <DateSheet open={sheet === 'since'} onClose={close} title="Read messages since" value={since} onPick={(k) => { const d = parts(k > todayKey() ? todayKey() : k); save({ since: new Date(d.y, d.m, d.d).getTime() }); }} />
+      <Sheet open={sheet === 'consent'} onClose={close} title="Before you turn this on">
+        <T v="sub" style={{ lineHeight: 21 }}>Money Manager reads your text messages to list who sent them and to find payments from the senders you choose.{'\n\n'}If you choose daily or weekly checks, it also does this while the app is closed.{'\n\n'}Messages are read on this phone and never sent anywhere. You can turn this off at any time.</T>
+        <Button title="Agree and continue" onPress={() => void agree()} />
+      </Sheet>
       <Sheet open={sheet === 'blocked'} onClose={close} title="Allow reading messages">
         <T v="sub" style={{ lineHeight: 21 }}>In the next screen, open Permissions, then SMS, and choose Allow.{'\n\n'}If SMS is greyed out, go back to the app’s page, tap the three dots at the top, choose Allow restricted settings, then try again. Android asks for this when an app was not installed from a store.</T>
         <Button title="Open phone settings" onPress={() => { close(); void Linking.openSettings(); }} />
