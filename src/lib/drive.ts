@@ -23,11 +23,19 @@ const shared = <R,>(job: () => Promise<R>) => {
   return () => (now ??= job().finally(() => { now = null; }));
 };
 
+/** Sign-in steps take turns. The app wakes, and checks the account, as soon as Google's own screen closes. */
+let last: Promise<unknown> = Promise.resolve();
+const inTurn = <R,>(job: () => Promise<R>): Promise<R> => {
+  const mine = last.then(job);
+  last = mine.catch(() => {});
+  return mine;
+};
+
 export type Account = { name: string; email: string; photo: string | null; /** False until the user allows access to Drive. */ drive: boolean };
 type User = { scopes: string[]; user: { name: string | null; email: string; photo: string | null } };
 const account = ({ user, scopes }: User, drive = scopes.includes(SCOPE)): Account => ({ name: user.name ?? user.email, email: user.email, photo: user.photo, drive });
 
-export const currentAccount = shared(async (): Promise<Account | null> => {
+export const currentAccount = shared(() => inTurn(async (): Promise<Account | null> => {
   if (!driveReady) return null;
   configure(true);
   if (!GoogleSignin.hasPreviousSignIn()) return null;
@@ -37,17 +45,16 @@ export const currentAccount = shared(async (): Promise<Account | null> => {
   configure(false);
   const basic = await GoogleSignin.signInSilently();
   return basic.type === 'success' ? account(basic.data) : null;
-});
+}));
 export const signIn = async () => {
   if (Platform.OS === 'android') await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
-  configure(false);
-  const r = await GoogleSignin.signIn();
+  const r = await inTurn(() => { configure(false); return GoogleSignin.signIn(); });
   return r.type === 'success' ? currentAccount() : null;
 };
 /** Shows Google's permission screen. The account comes back with drive still false if the user declines. */
 export const grantDrive = async () => {
   try {
-    await GoogleSignin.addScopes({ scopes: [SCOPE] });
+    await inTurn(() => GoogleSignin.addScopes({ scopes: [SCOPE] }));
   } catch (e) {
     console.warn('Drive access was not granted', e);
   }
@@ -83,7 +90,8 @@ export const listBackups = async (folder?: string): Promise<Backup[]> => {
 };
 export const removeBackup = (id: string) => call(`${API}/${id}`, { method: 'DELETE' });
 
-export const backUp = async () => {
+/** Shared, so the daily backup and the button never save two copies at once. */
+export const backUp = shared(async () => {
   const folder = (await findFolder()) ?? (await makeFolder());
   const edge = `mm${Date.now()}`;
   const meta = { name: `MoneyManager_${stamp()}.json`, parents: [folder] };
@@ -93,7 +101,7 @@ export const backUp = async () => {
   const list = await listBackups(folder);
   await Promise.all(list.slice(KEEP).map((b) => removeBackup(b.id)));
   return list.slice(0, KEEP);
-};
+});
 export const restoreBackup = async (id: string) => useStore.getState().replaceAll(fromBackup(await (await call(`${API}/${id}?alt=media`)).text()));
 
 let running = false;

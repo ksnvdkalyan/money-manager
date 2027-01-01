@@ -67,6 +67,11 @@ export default function BackupScreen() {
   useEffect(() => {
     if (driveReady) void run(async () => { try { await enter(await currentAccount()); } finally { setChecked(true); } });
   }, [run, enter]);
+  // The daily backup can finish while this screen is open.
+  const drive = !!me?.drive;
+  useEffect(() => {
+    if (drive && lastBackup) listBackups().then(setList).catch(() => {});
+  }, [drive, lastBackup]);
 
   const newPhone = <Press onPress={() => setHelp(true)} style={{ padding: 10 }}><T w="m" color={c.accentText} style={{ fontSize: 15 }}>Moving to a new phone? See how</T></Press>;
   return (
