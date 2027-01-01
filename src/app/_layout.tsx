@@ -14,6 +14,7 @@ import { Toast } from '../components/feedback';
 import { useColors } from '../components/theme';
 import { autoBackup } from '../lib/drive';
 import { useStore } from '../store';
+import { syncWidgets, watchWidgets } from '../widgets/sync';
 
 void SplashScreen.preventAutoHideAsync();
 export const unstable_settings = { anchor: '(tabs)' };
@@ -30,10 +31,12 @@ export default function Layout() {
     const wake = () => {
       useStore.getState().runDue();
       void autoBackup();
+      syncWidgets();
     };
     wake();
-    const sub = AppState.addEventListener('change', (st) => { if (st === 'active') wake(); });
-    return () => sub.remove();
+    const stop = watchWidgets();
+    const sub = AppState.addEventListener('change', (st) => { if (st === 'active') wake(); else if (st === 'background') syncWidgets(); });
+    return () => { sub.remove(); stop(); };
   }, []);
 
   const theme = useMemo(() => {

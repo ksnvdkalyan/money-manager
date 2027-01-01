@@ -73,22 +73,23 @@ export const describeFreq = (p: Pick<Plan, 'freq' | 'interval'>) =>
 export type PayStatus = 'paid' | 'overdue' | 'due' | 'upcoming';
 export type Payment = {
   key: string; planId: string; date: string; status: PayStatus; amount: number;
-  type: Plan['type']; categoryId: string; note: string; txId?: string;
+  type: Plan['type']; categoryId: string; note: string; image?: string; txId?: string;
 };
 
 /** Past and future payments of every plan in a range: what was paid, and what is still to come. */
 export const paymentsBetween = (plans: Plan[], txs: Transaction[], from: string, to: string, today = todayKey()): Payment[] => {
+  const images = new Map(plans.map((p) => [p.id, p.image]));
   const out: Payment[] = txs
     .filter((t) => t.planId && t.date >= from && t.date <= to)
     .map((t) => ({
       key: t.id, planId: t.planId!, date: t.date, status: 'paid', amount: t.amount,
-      type: t.type, categoryId: t.categoryId, note: t.note, txId: t.id,
+      type: t.type, categoryId: t.categoryId, note: t.note, image: images.get(t.planId!), txId: t.id,
     }));
   for (const p of plans)
     for (const date of openOccurrences(p, from, to))
       out.push({
         key: p.id + date, planId: p.id, date, status: date < today ? 'overdue' : date === today ? 'due' : 'upcoming',
-        amount: p.amount, type: p.type, categoryId: p.categoryId, note: p.note,
+        amount: p.amount, type: p.type, categoryId: p.categoryId, note: p.note, image: p.image,
       });
   return out.sort((a, b) => a.date.localeCompare(b.date));
 };

@@ -31,12 +31,13 @@ Installing on iPhones without these steps needs a paid Apple Developer account, 
 
 - **Home** shows the month's total and every transaction grouped by day. Swipe to change month, or search across everything.
 - **Add** has a keypad that can add and subtract, and can repeat an expense daily, weekly, monthly, yearly or on your own schedule.
-- **Calendar** shows daily spending and planned payments together: what is paid, what is overdue and what is next.
+- **Calendar** shows daily spending and planned payments together: what is paid, what is overdue and what is next. Give any subscription your own icon.
 - **Reports** break down spending and income by category, for any period.
 - **Compare** sets two weeks, months, years or custom ranges side by side. A part-finished month is compared over the same number of days.
+- **Widgets** put this month's spending, the last 7 days or upcoming payments on your home screen.
 - **Share** a report as an image, a PDF or a CSV.
 - **Plan** covers savings goals, subscriptions, EMIs, monthly budgets and a month-end forecast.
-- **Settings** include categories, dark and light themes, any button color you like, 43 currencies, number formats, import, export and reset.
+- **Settings** include categories, widgets, dark and light themes, any button color you like, 43 currencies, number formats, import, export and reset.
 
 Google Drive backup is built in, but needs a free Google client ID first. [Set it up](docs/google-drive.md).
 
@@ -56,6 +57,7 @@ npm run android   # or: npm run ios
 | `src/app` | Screens, one file per route |
 | `src/components` | Shared interface, charts and sheets |
 | `src/lib` | Dates, money, recurrence, reports, import, export and Drive backup |
+| `src/widgets` | Home screen widgets for Android and iOS |
 | `src/store` | App data, saved on the phone in SQLite |
 
 New versions are built by GitHub. See [how to make a release](docs/releasing.md).

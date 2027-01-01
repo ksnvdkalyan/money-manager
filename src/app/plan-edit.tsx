@@ -9,7 +9,7 @@ import { toast } from '../components/feedback';
 import { tick } from '../components/haptics';
 import { RepeatFields, type Rep } from '../components/Repeat';
 import { AmountSheet, ConfirmSheet, DateSheet, PickSheet } from '../components/Sheet';
-import { PlanMark } from '../components/tx';
+import { PlanIcon } from '../components/PlanIcon';
 import { Button, Card, Chip, Divider, Field, IconButton, Press, Row, Screen, Section, T, useCategory, useMoney } from '../components/ui';
 import { useColors } from '../components/theme';
 
@@ -23,6 +23,7 @@ export default function PlanEdit() {
   const [amount, setAmount] = useState(old?.amount ?? 0);
   const [note, setNote] = useState(old?.note ?? '');
   const [categoryId, setCategory] = useState(old?.categoryId ?? 'subs');
+  const [image, setImage] = useState(old?.image);
   const [next0] = useState(() => (old && nextOccurrence(old)) || todayKey());
   const [start, setStart] = useState(next0);
   const [rep, setRep] = useState<Rep>(old ? { freq: old.freq, interval: old.interval, auto: old.auto, endDate: old.endDate } : { freq: 'month', interval: 1, auto: true });
@@ -31,7 +32,7 @@ export default function PlanEdit() {
   const close = () => setSheet(null);
 
   const save = () => {
-    const base = { type, amount, note: note.trim(), categoryId, ...rep, endDate: rep.freq === 'once' ? undefined : rep.endDate };
+    const base = { type, amount, note: note.trim(), categoryId, image, ...rep, endDate: rep.freq === 'once' ? undefined : rep.endDate };
     if (old) {
       // Moving the start only when the schedule changed keeps a 31st-of-the-month plan anchored to the 31st.
       const moved = start !== next0 || rep.freq !== old.freq || rep.interval !== old.interval;
@@ -46,7 +47,7 @@ export default function PlanEdit() {
     <Screen title={old ? 'Edit plan' : 'Add a plan'} right={old && <IconButton icon="trash-can-outline" label="Delete plan" color={c.danger} onPress={() => setSheet('delete')} />}
       footer={<Button title={old ? 'Save changes' : 'Add plan'} disabled={amount <= 0} onPress={save} />}>
       <View style={{ alignItems: 'center', gap: 10 }}>
-        <PlanMark note={note} categoryId={categoryId} size={68} />
+        <PlanIcon note={note} categoryId={categoryId} image={image} onChange={setImage} />
         <Press onPress={() => setSheet('amount')} accessibilityLabel={`Amount ${money(amount)}, change`} style={{ alignItems: 'center', paddingHorizontal: 20 }}>
           <T v="hero" color={amount ? undefined : c.faint}>{money(amount)}</T>
           <T v="sub" color={c.accentText} w="m">{amount ? 'Change amount' : 'Enter the amount'}</T>

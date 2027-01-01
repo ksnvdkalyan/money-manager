@@ -28,6 +28,8 @@ export type Plan = {
   freq: Freq;
   interval: number;
   endDate?: string;
+  /** A picture chosen by the user, as a small data URI. */
+  image?: string;
   /** Automatic plans record themselves on the day; others wait to be marked paid. */
   auto: boolean;
   /** Scheduled days already paid or skipped. */

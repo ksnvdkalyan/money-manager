@@ -20,7 +20,7 @@ export default function Settings() {
   const [sheet, setSheet] = useState<'theme' | 'accent' | 'reset' | 'transactions' | 'all' | null>(null);
   const c = useColors();
   const close = () => setSheet(null);
-  const go = (to: '/currency' | '/general' | '/backup' | '/import' | '/export' | '/about') => () => router.push(to);
+  const go = (to: '/currency' | '/general' | '/widgets' | '/backup' | '/import' | '/export' | '/about') => () => router.push(to);
   const big = [['Categories', 'shape-outline', '#2FA58A', '/categories'], ['Plan', 'calendar-sync-outline', '#AB77CC', '/plan']] as const;
   return (
     <>
@@ -40,6 +40,8 @@ export default function Settings() {
             right={<View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: c.accent }} />} />
           <Divider inset={60} />
           <Row icon="currency-usd" title="Main currency" value={settings.currency} onPress={go('/currency')} />
+          <Divider inset={60} />
+          <Row icon="widgets-outline" title="Widgets" onPress={go('/widgets')} />
           <Divider inset={60} />
           <Row icon="cog-outline" title="General settings" onPress={go('/general')} />
         </Card>

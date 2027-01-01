@@ -8,6 +8,7 @@ import { compact, evaluate, formatMoney, pressKey } from '../src/lib/money';
 import { nextOccurrence, occurrencesBetween, paymentsBetween, postDue } from '../src/lib/recurrence';
 import { alignPeriods, buckets, compare, cumulative, groupByDate } from '../src/lib/reports';
 import type { Data, Plan, Transaction } from '../src/lib/types';
+import { widgetData, type Palette } from '../src/lib/widgets';
 
 let n = 0;
 const id = () => `t${n++}`;
@@ -143,4 +144,33 @@ test('accent: a backup with a bad colour restores with the default', () => {
   assert.equal(read('#FFC422'), '#FFC422');
   assert.equal(read('red;'), S.accent);
   assert.equal(read(undefined), S.accent);
+});
+
+test('widgets: month, last 7 days and the next payments', () => {
+  const look = { light: {} as Palette, dark: {} as Palette };
+  const data: Data = {
+    categories: DEFAULT_CATEGORIES, goals: [], settings: { ...S, currency: 'INR' }, budgets: { total: 1000, byCategory: {} },
+    transactions: [tx('2027-01-18', 300), tx('2027-01-12', 100), tx('2027-01-11', 50), tx('2026-12-31', 999), tx('2027-01-01', 5000, { type: 'income' })],
+    plans: [plan({ id: 'a', note: 'Hotstar', startDate: '2027-01-20' }), plan({ id: 'b', note: 'Gym', startDate: '2027-01-10', auto: false }), plan({ id: 'c', type: 'income', note: 'Salary', startDate: '2027-01-19' })],
+  };
+  const w = widgetData(data, look, '2027-01-18');
+  assert.equal(w.month.title, 'January 2027');
+  assert.equal(w.month.spent, '₹450');
+  assert.equal(w.month.limit, '₹550 left to spend');
+  assert.equal(w.week.total, '₹400');
+  assert.deepEqual(w.week.bars.map((b) => b.size > 0), [true, false, false, false, false, false, true]);
+  assert.deepEqual(w.upcoming.items.map((x) => `${x.name}: ${x.detail}`), ['Gym: ₹59 · 10 Jan, overdue', 'Hotstar: ₹59 · 20 Jan', 'Gym: ₹59 · 10 Feb']);
+  const hidden = JSON.stringify(widgetData({ ...data, settings: { ...data.settings, hideBalance: true } }, look, '2027-01-18'));
+  assert.ok(!/₹|"size":0\.\d/.test(hidden), hidden);
+  const fresh = widgetData({ ...data, transactions: [], plans: [], budgets: { total: null, byCategory: {} } }, look, '2027-01-18');
+  assert.ok(fresh.week.bars.every((b) => b.size === 0) && fresh.month.limit === '' && !fresh.upcoming.items.length);
+});
+
+test('plan icons: follow the payments and survive a backup, unless they are not pictures', () => {
+  const image = 'data:image/webp;base64,UklGRg==';
+  const p = plan({ image, startDate: '2027-01-20' });
+  assert.equal(paymentsBetween([p], [tx('2027-01-02', 59, { planId: 'p1' })], '2027-01-01', '2027-01-31', '2027-01-18').filter((x) => x.image === image).length, 2);
+  const back = (x: string) => F.fromBackup(F.toBackup({ transactions: [], categories: DEFAULT_CATEGORIES, plans: [{ ...p, image: x }], goals: [], budgets: { total: null, byCategory: {} }, settings: S })).plans[0].image;
+  assert.equal(back(image), image);
+  assert.equal(back('https://example.com/track.png'), undefined);
 });

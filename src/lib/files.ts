@@ -1,10 +1,11 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { parseHex } from './color';
+import { isIcon } from './icon-data';
 import { fmtFull, isValidKey, makeKey, MON, todayKey } from './dates';
 import { formatMoney, round2 } from './money';
 import { totals } from './reports';
 import { DEFAULT_CATEGORIES, DEFAULT_SETTINGS } from './defaults';
-import type { Category, Data, Settings, Transaction, TxType } from './types';
+import type { Category, Data, Plan, Settings, Transaction, TxType } from './types';
 
 /* ---- Export ---- */
 const HEADER = ['Date', 'Type', 'Category', 'Amount', 'Currency', 'Note'];
@@ -260,7 +261,8 @@ export const fromBackup = (text: string): Data => {
   if (!list(d.plans).every((p) => base(p) && isValidKey(p.startDate) && ['once', 'day', 'week', 'month', 'year'].includes(p.freq) && p.interval >= 1 && Array.isArray(p.handled))) throw bad();
   if (!list(d.goals).every((g) => str(g?.id) && str(g.name) && money(g.target) && money(g.saved))) throw bad();
   return {
-    transactions: d.transactions, plans: d.plans, goals: d.goals,
+    transactions: d.transactions, goals: d.goals,
+    plans: d.plans.map((p: Plan) => (p.image === undefined || isIcon(p.image) ? p : { ...p, image: undefined })),
     categories: categories.length ? categories : DEFAULT_CATEGORIES,
     budgets: { total: money(d.budgets?.total) ? d.budgets.total : null, byCategory: d.budgets?.byCategory ?? {} },
     settings: { ...DEFAULT_SETTINGS, ...d.settings, accent: parseHex(d.settings?.accent) ?? DEFAULT_SETTINGS.accent },

@@ -11,6 +11,7 @@ import { useStore } from '../store';
 import { toast } from '../components/feedback';
 import { tick } from '../components/haptics';
 import { NO_REPEAT, RepeatFields, type Rep } from '../components/Repeat';
+import { PlanIcon } from '../components/PlanIcon';
 import { DateSheet, Keypad, Sheet } from '../components/Sheet';
 import { font, tint, useColors } from '../components/theme';
 import { Button, Icon, IconButton, Press, s, Screen, T, Tile, useMoney } from '../components/ui';
@@ -28,6 +29,7 @@ export default function Add() {
   const [note, setNote] = useState(old?.note ?? '');
   const [date, setDate] = useState(old?.date ?? (isValidKey(q.date) ? q.date : todayKey()));
   const [rep, setRep] = useState<Rep>(NO_REPEAT);
+  const [image, setImage] = useState<string>();
   const [sheet, setSheet] = useState<'date' | 'repeat' | null>(null);
   const [typing, setTyping] = useState(false);
   const saved = useRef(false);
@@ -46,7 +48,7 @@ export default function Add() {
     if (old) store.updateTx(old.id, t);
     else if (repeats || future) {
       const { date: startDate, ...rest } = t;
-      store.addPlan({ ...rest, ...rep, startDate }, true);
+      store.addPlan({ ...rest, ...rep, image, startDate }, true);
       toast(future ? `Planned for ${fmtSmart(date)}` : `Saved. Repeats ${describeFreq(rep).toLowerCase()}`);
     } else store.addTx(t);
     tick('done');
@@ -127,6 +129,7 @@ export default function Add() {
       <DateSheet open={sheet === 'date'} onClose={() => setSheet(null)} value={date} onPick={setDate} />
       <Sheet open={sheet === 'repeat'} onClose={() => setSheet(null)} title="Repeat">
         <RepeatFields value={rep} onChange={setRep} start={date} />
+        {repeats && categoryId && <PlanIcon note={note} categoryId={categoryId} image={image} onChange={setImage} size={56} />}
         <Button title="Done" onPress={() => setSheet(null)} />
       </Sheet>
     </Screen>

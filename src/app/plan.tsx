@@ -60,7 +60,7 @@ export default function Plan() {
   };
   const planRow = ({ p, next }: { p: P; next?: string }) => (
     <Press key={p.id} scale={0.985} onPress={() => router.push({ pathname: '/plan-edit', params: { id: p.id } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 14, paddingVertical: 11, minHeight: 68, opacity: next ? 1 : 0.5 }}>
-      <PlanMark note={p.note} categoryId={p.categoryId} size={44} />
+      <PlanMark note={p.note} categoryId={p.categoryId} image={p.image} size={44} />
       <View style={{ flex: 1, gap: 2 }}>
         <T w="s" numberOfLines={1}>{p.note || find(p.categoryId)?.name}</T>
         <T v="sub" color={next && next < today ? c.danger : undefined}>{next ? `${describeFreq(p)} · ${next < today ? 'overdue since ' : ''}${fmtSmart(next)}` : 'Finished'}</T>

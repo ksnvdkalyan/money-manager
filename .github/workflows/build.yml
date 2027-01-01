@@ -88,6 +88,8 @@ jobs:
           script: |
             adb install money-manager.apk
             maestro test .maestro/smoke.yaml || (adb logcat -d -b crash; adb exec-out screencap -p > failure.png; exit 1)
+            maestro test .maestro/widgets.yaml || (echo '::warning::The widget check did not finish. See the screenshots.'; adb exec-out screencap -p > widgets-failure.png)
+            adb logcat -d | grep -iE 'glance|expo.modules.widgets|AppWidgetHost' | tail -40 || true
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: android-screens, path: '*.png' }
@@ -118,6 +120,15 @@ jobs:
             -destination '${{ matrix.destination }}' -derivedDataPath build CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO > xcodebuild.log 2>&1 \
             || (grep -E "error:|fatal" xcodebuild.log | head -40; tail -60 xcodebuild.log; exit 1)
           ls build/Build/Products
+      # Nothing is signed by Apple here. This only records the shared folder the app and its widgets need,
+      # so the simulator grants it and AltStore or Sideloadly can set it up when they sign the app.
+      - name: Record entitlements
+        run: |
+          app=$(ls -d build/Build/Products/Release-${{ matrix.sdk }}/MoneyManager.app)
+          find "$app" \( -name "*.framework" -o -name "*.dylib" \) -print0 | xargs -0 -n1 codesign --force --sign -
+          codesign --force --sign - --entitlements ios/ExpoWidgetsTarget/*.entitlements "$app"/PlugIns/*.appex
+          codesign --force --sign - --entitlements ios/MoneyManager/MoneyManager.entitlements "$app"
+          codesign -d --entitlements - "$app"
       - name: Package for the simulator
         if: matrix.kind == 'simulator'
         run: ditto -c -k --keepParent build/Build/Products/Release-iphonesimulator/MoneyManager.app money-manager-ios-simulator.zip

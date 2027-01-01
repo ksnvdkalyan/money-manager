@@ -25,7 +25,7 @@ export function PaymentRow({ p, onPress }: { p: Payment; onPress: () => void }) 
   const cat = useCategory()(p.categoryId);
   return (
     <Press scale={0.985} onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 14, paddingVertical: 11, minHeight: 68 }}>
-      <PlanMark note={p.note} categoryId={p.categoryId} size={46} />
+      <PlanMark note={p.note} categoryId={p.categoryId} image={p.image} size={46} />
       <View style={{ flex: 1, gap: 2 }}>
         <T w="s" numberOfLines={1}>{p.note || cat?.name || 'Payment'}</T>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
@@ -53,7 +53,7 @@ export function PaymentSheet({ payment, onClose }: { payment: Payment | null; on
   return (
     <Sheet open={!!payment} onClose={onClose}>
       <View style={{ alignItems: 'center', gap: 6, paddingBottom: 4 }}>
-        <PlanMark note={p.note} categoryId={p.categoryId} size={64} />
+        <PlanMark note={p.note} categoryId={p.categoryId} image={p.image} size={64} />
         <T v="title" style={{ marginTop: 8, fontSize: 20 }}>{p.note || cat?.name}</T>
         <T v="hero" style={{ fontSize: 32 }}>{money(p.amount)}</T>
         <T v="sub">{[whenText(p), plan && describeFreq(plan)].filter(Boolean).join(' · ')}</T>

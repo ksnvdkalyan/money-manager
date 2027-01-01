@@ -1,11 +1,12 @@
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import { router } from 'expo-router';
 import { Fragment, type ComponentProps } from 'react';
-import { View } from 'react-native';
+import { Image, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { fmtSmart, relDay } from '../lib/dates';
 import type { groupByDate } from '../lib/reports';
 import type { Transaction } from '../lib/types';
+import { useStore } from '../store';
 import { fadeOut, layout } from './motion';
 import { useColors } from './theme';
 import { Card, Divider, Icon, Press, T, Tile, useCategory, useMoney } from './ui';
@@ -23,10 +24,11 @@ const BRANDS: Brand[] = [
   { re: /claude|anthropic/i, bg: '#D97757', text: 'C' }, { re: /chatgpt|openai/i, bg: '#111', text: 'AI' }, { re: /zee5/i, bg: '#8230C6', text: 'Z5' }, { re: /swiggy/i, bg: '#FC8019', text: 'S' }, { re: /zomato/i, bg: '#E23744', text: 'z' },
 ];
 
-/** The brand's mark when the note names one, its initial for other subscriptions, or the category icon. */
-export function PlanMark({ note, categoryId, size = 48 }: { note: string; categoryId: string; size?: number }) {
+/** The picture chosen for the plan, the brand's mark when the note names one, its initial for other subscriptions, or the category icon. */
+export function PlanMark({ note, categoryId, image, size = 48 }: { note: string; categoryId: string; image?: string; size?: number }) {
   const c = useColors();
   const cat = useCategory()(categoryId);
+  if (image) return <Image source={{ uri: image }} accessibilityIgnoresInvertColors style={{ width: size, height: size, borderRadius: size * 0.3, backgroundColor: c.raised }} />;
   const b = BRANDS.find((x) => x.re.test(note));
   if (!b && !(categoryId === 'subs' && note.trim())) return <Tile cat={cat} size={size} />;
   const fg = b?.fg ?? '#FFF';
@@ -43,9 +45,10 @@ export function TxRow({ t, showDate, onOpen }: { t: Transaction; showDate?: bool
   const cat = useCategory()(t.categoryId);
   const sub = [showDate && fmtSmart(t.date), t.note].filter(Boolean).join(' · ');
   const inc = t.type === 'income';
+  const image = useStore((s) => (t.planId ? s.plans.find((p) => p.id === t.planId)?.image : undefined));
   return (
     <Press scale={0.985} onPress={() => { onOpen?.(); router.push({ pathname: '/add', params: { id: t.id } }); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 14, paddingVertical: 11, minHeight: 68 }}>
-      <Tile cat={cat} size={46} />
+      {image ? <PlanMark note={t.note} categoryId={t.categoryId} image={image} size={46} /> : <Tile cat={cat} size={46} />}
       <View style={{ flex: 1, gap: 2 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
           <T w="s" numberOfLines={1} style={{ flexShrink: 1 }}>{cat?.name ?? 'Other'}</T>

@@ -29,6 +29,12 @@ export const useColors = (): Colors => {
   return themed((theme === 'system' ? system : theme) === 'light' ? light : dark, accent);
 };
 
+/** What the home screen widgets need, which draw outside React. */
+export const palette = (isDark: boolean, accent: string) => {
+  const c = themed(isDark ? dark : light, accent);
+  return { bg: c.card, text: c.text, sub: c.sub, track: c.raised, accent: c.accent, accentText: c.accentText };
+};
+
 /** A category's colour at low opacity, for the tile behind its icon. */
 export const tint = (hex: string, opacity: number) => hex + Math.round(opacity * 255).toString(16).padStart(2, '0');
 

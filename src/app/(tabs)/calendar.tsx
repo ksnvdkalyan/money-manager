@@ -97,7 +97,7 @@ export default function Calendar() {
                       </View>
                       {mark && (
                         <View style={{ marginTop: 1 }}>
-                          <PlanMark note={mark.note} categoryId={mark.categoryId} size={24} />
+                          <PlanMark note={mark.note} categoryId={mark.categoryId} image={mark.image} size={24} />
                           {list.length > 1 || mark.status === 'paid' || mark.status === 'overdue' ? (
                             <View style={{ position: 'absolute', right: -7, bottom: -4, minWidth: 15, height: 15, borderRadius: 8, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center' }}>
                               {list.length > 1 ? <T w="b" maxFontSizeMultiplier={1} style={{ fontSize: 10 }}>{list.length}</T> : <Icon name={mark.status === 'paid' ? 'check-circle' : 'alert-circle'} size={14} color={mark.status === 'paid' ? c.income : c.danger} />}
