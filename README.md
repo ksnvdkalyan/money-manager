@@ -1,6 +1,6 @@
 # Money Manager
 
-Track what you spend, see every subscription on a calendar, and compare one month with another. Built with React Native for Android and iOS. Your data stays on your phone.
+Track what you spend, turn bank messages into transactions, see every subscription on a calendar, and compare one month with another. Built with React Native for Android and iOS. Your data stays on your phone.
 
 <p>
   <img src="docs/screenshots/home.jpg" width="24%" alt="Home: this month's spending grouped by day">
@@ -13,6 +13,12 @@ Track what you spend, see every subscription on a calendar, and compare one mont
   <img src="docs/screenshots/plan.jpg" width="24%" alt="Plan: month-end forecast, goals and planned payments">
   <img src="docs/screenshots/settings.jpg" width="24%" alt="Settings">
   <img src="docs/screenshots/home-light.jpg" width="24%" alt="Home in the light theme">
+</p>
+<p>
+  <img src="docs/screenshots/messages.jpg" width="24%" alt="Read from messages: senders, when to check and approval">
+  <img src="docs/screenshots/message-senders.jpg" width="24%" alt="Choosing which senders to read">
+  <img src="docs/screenshots/message-review.jpg" width="24%" alt="Review: add, edit or ignore each payment found">
+  <img src="docs/screenshots/widget.jpg" width="24%" alt="This month's spending as an iPhone home screen widget">
 </p>
 
 *Screenshots use made-up data.*
@@ -34,11 +40,32 @@ Installing on iPhones without these steps needs a paid Apple Developer account, 
 - **Calendar** shows daily spending and planned payments together: what is paid, what is overdue and what is next. Give any subscription your own icon.
 - **Reports** break down spending and income by category, for any period.
 - **Compare** sets two weeks, months, years or custom ranges side by side. A part-finished month is compared over the same number of days.
-- **Read from messages** (Android) finds payments in your bank's text messages. You choose the senders, when to check (on opening, daily or weekly) and whether to approve each one first. Everything is read on the phone. Apple does not allow this on iPhone, where you can paste a message instead.
+- **Read from messages** turns your bank's text messages into transactions, on Android. [How it works](#read-from-messages).
 - **Widgets** put this month's spending, the last 7 days or upcoming payments on your home screen.
 - **Share** a report as an image, a PDF or a CSV.
 - **Plan** covers savings goals, subscriptions, EMIs, monthly budgets and a month-end forecast.
 - **Settings** include categories, widgets, dark and light themes, any button color you like, 43 currencies, number formats, import, export and reset.
+
+## Read from messages
+
+Available from version 1.1.0. It is off until you turn it on in **Settings > Read from messages**.
+
+| Option | What it does |
+| --- | --- |
+| **Read messages from** | Pick the senders to read. Banks and payment apps are listed first. |
+| **When to check** | When the app is opened, daily or weekly. Android picks the exact time for daily and weekly checks. |
+| **Read messages since** | How far back to look. |
+| **Need approval to add** | On: each payment waits for you to add, edit or ignore it. Off: payments are added straight away, except possible duplicates and amounts in another currency. |
+
+Anything added can be edited later like any other transaction. One-time passwords, failed payments, bills and offers are skipped. The reader was written around common Indian bank messages, so check the first few it finds.
+
+**If Android blocks the permission:** this can happen because the app did not come from a store. Open the app's page in your phone's settings, tap the three dots, choose **Allow restricted settings**, then allow SMS under Permissions.
+
+**On iPhone,** Apple does not let apps read messages. Copy a bank message and use **Paste a message** instead.
+
+## Your data
+
+Everything is stored on your phone. There is no account, and nothing is sent anywhere unless you share it, export it or turn on Google Drive backup. Messages are read on the phone, only from the senders you choose. Their text is kept only while a payment waits for review, and is left out of backups and exports.
 
 Google Drive backup is built in, but needs a free Google client ID first. [Set it up](docs/google-drive.md).
 
@@ -59,6 +86,8 @@ npm run android   # or: npm run ios
 | `src/components` | Shared interface, charts and sheets |
 | `src/lib` | Dates, money, recurrence, reports, import, export and Drive backup |
 | `src/widgets` | Home screen widgets for Android and iOS |
+| `src/sms` | Reading messages: senders, schedule and review list |
+| `modules/read-sms` | The Android code that reads text messages |
 | `src/store` | App data, saved on the phone in SQLite |
 
 New versions are built by GitHub. See [how to make a release](docs/releasing.md).
