@@ -12,6 +12,7 @@ import { toast } from './feedback';
 import { fadeOut, layout } from './motion';
 import { justSwiped, SwipeRow } from './SwipeRow';
 import { useColors } from './theme';
+import { Glyph } from './ticket';
 import { Card, Divider, Icon, Press, T, Tile, useCategory, useMoney } from './ui';
 
 /* ---- Brand marks for subscriptions ---- */
@@ -68,16 +69,17 @@ export function TxRow({ t, showDate, plain, of, onOpen }: { t: Transaction } & R
   const { swipeActions } = useSettings();
   const open = () => { onOpen?.(); router.push({ pathname: '/add', params: { id: t.id } }); };
   const row = (
-    <Press scale={0.985} onPress={() => { if (!justSwiped()) open(); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 14, paddingVertical: 11, minHeight: 68 }}>
-      {image ? <PlanMark note={t.note} categoryId={t.categoryId} image={image} size={46} /> : <Tile cat={cat} size={46} />}
+    <Press scale={0.985} onPress={() => { if (!justSwiped()) open(); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 18, paddingVertical: 12, minHeight: 74 }}>
+      {image ? <PlanMark note={t.note} categoryId={t.categoryId} image={image} size={44} />
+        : <View style={{ width: 44, height: 44, transform: [{ rotate: '-8deg' }] }}><Glyph icon={cat?.icon ?? 'tag-outline'} color={cat?.color ?? '#7F9AA6'} size={39} deep={5} /></View>}
       <View style={{ flex: 1, gap: 2 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
-          <T w="s" numberOfLines={1} style={{ flexShrink: 1 }}>{(plain && t.note) || name}</T>
+          <T w="b" numberOfLines={1} style={{ flexShrink: 1, fontSize: 16.5, letterSpacing: -0.2 }}>{(plain && t.note) || name}</T>
           {t.planId && <Icon name="repeat" size={15} />}
         </View>
         {sub ? <T v="sub" numberOfLines={1}>{sub}</T> : null}
       </View>
-      {of !== undefined ? <T w="s">{percent(of ? t.amount / of : 0)}</T> : <T w="s" color={inc ? c.income : plain ? undefined : c.expense}>{money(inc ? t.amount : -t.amount, 'always')}</T>}
+      <T w="b" color={inc && of === undefined ? c.income : undefined} style={{ fontSize: 18, letterSpacing: -0.4 }}>{of !== undefined ? percent(of ? t.amount / of : 0) : money(inc ? t.amount : -t.amount, 'always')}</T>
     </Press>
   );
   return swipeActions ? <SwipeRow onEdit={open} onDelete={() => { onOpen?.(); removeTx(t); }}>{row}</SwipeRow> : row;
@@ -96,7 +98,7 @@ export function DayGroup({ g, title, sub, ...look }: { g: ReturnType<typeof grou
         <T v="sub" w="m">{look.of !== undefined ? percent(look.of ? (g.expense + g.income) / look.of : 0) : money(g.balance, 'always')}</T>
       </View>
       <Card>
-        {g.items.map((t, i) => <Fragment key={t.id}>{i > 0 && <Divider inset={74} />}<TxRow t={t} {...look} /></Fragment>)}
+        {g.items.map((t, i) => <Fragment key={t.id}>{i > 0 && <Divider inset={78} />}<TxRow t={t} {...look} /></Fragment>)}
       </Card>
     </Animated.View>
   );

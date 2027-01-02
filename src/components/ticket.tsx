@@ -27,11 +27,10 @@ function Rise({ children, right, bottom, tilt = 0 }: { children: ReactNode; righ
 }
 
 /** An icon drawn with depth, so a category can take the place of a shape. */
-export function Glyph({ icon, color, size = 104 }: { icon: string; color: string; size?: number }) {
-  const deep = 9;
+export function Glyph({ icon, color, size = 104, deep = 9 }: { icon: string; color: string; size?: number; deep?: number }) {
   return (
     <View style={{ width: size + deep, height: size + deep }}>
-      {Array.from({ length: deep }, (_, i) => <View key={i} style={{ position: 'absolute', left: deep - i, top: deep - i }}><Icon name={icon} size={size} color={mix(color, '#000000', 0.62 - i * 0.025)} /></View>)}
+      {Array.from({ length: deep }, (_, i) => <View key={i} style={{ position: 'absolute', left: deep - i, top: deep - i }}><Icon name={icon} size={size} color={mix(color, '#000000', 0.62 - (i * 0.225) / deep)} /></View>)}
       <Icon name={icon} size={size} color={mix(color, '#FFFFFF', 0.14)} />
     </View>
   );

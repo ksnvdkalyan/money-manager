@@ -26,7 +26,7 @@ Track what you spend, turn bank messages into transactions, see every subscripti
   <img src="docs/screenshots/messages.jpg" width="24%" alt="Read from messages: senders, when to check and approval">
   <img src="docs/screenshots/message-senders.jpg" width="24%" alt="Choosing which senders to read">
   <img src="docs/screenshots/message-review.jpg" width="24%" alt="Review: add, edit or ignore each payment found">
-  <img src="docs/screenshots/widget.jpg" width="24%" alt="This month's spending as an iPhone home screen widget">
+  <img src="docs/screenshots/widget.jpg" width="24%" alt="Widgets: previews of each home screen widget">
 </p>
 <p>
   <img src="docs/screenshots/backup.jpg" width="24%" alt="Google Drive backup: account, daily backup and saved copies">
@@ -36,6 +36,7 @@ Track what you spend, turn bank messages into transactions, see every subscripti
 
 ## What's new
 
+- **2.0.0** Every screen has a new design in the style of the Home card, and transactions have 3D icons. Settings shows your categories, goals, budgets and payments at a glance, and the bottom menu follows the light or dark theme.
 - **1.3.0** A new app icon and Home card. Goals, budgets and planned payments each have their own section. Reports can show percentages only, Compare takes up to six periods, and there are two new widgets. You can also track only expenses, carry money over to the next month and change the animation speed.
 - **1.2.2** Backing up by hand while the daily backup runs now saves one copy instead of several.
 - **1.2.1** Google Drive backup is switched on.

@@ -28,7 +28,7 @@ function Item({ p }: { p: Pending }) {
             <T w="b" numberOfLines={1}>{p.note || cat?.name || 'Other'}</T>
             <T v="sub" numberOfLines={1}>{[cat?.name, fmtSmart(p.date), p.sender].filter(Boolean).join(' · ')}</T>
           </View>
-          <T w="s" color={inc ? c.income : c.expense}>{p.currency && p.warn === 'currency' ? `${p.currency} ${p.amount}` : money(inc ? p.amount : -p.amount, 'always')}</T>
+          <T w="b" color={inc ? c.income : undefined} style={{ fontSize: 18, letterSpacing: -0.4 }}>{p.currency && p.warn === 'currency' ? `${p.currency} ${p.amount}` : money(inc ? p.amount : -p.amount, 'always')}</T>
         </Press>
         {p.warn && (
           <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
