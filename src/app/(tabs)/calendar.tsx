@@ -8,22 +8,13 @@ import { compact, sum } from '../../lib/money';
 import { paymentsBetween, type Payment } from '../../lib/recurrence';
 import { groupByDate } from '../../lib/reports';
 import { usePlans, useSettings, useTx } from '../../store';
+import { Ticket } from '../../components/ticket';
 import { layout, Slide, Swipe } from '../../components/motion';
 import { PaymentRow, PaymentSheet } from '../../components/payments';
 import { MonthSheet, Sheet, SHEET_GAP } from '../../components/Sheet';
-import { useColors } from '../../components/theme';
+import { tint, useColors } from '../../components/theme';
 import { PlanMark, TxRow } from '../../components/tx';
-import { AnimatedMoney, Button, Card, Chip, Divider, Empty, Icon, MonthSwitch, Press, s, Section, T, useMoney, useMonth } from '../../components/ui';
-
-/** The wire binding across the top of the calendar. */
-function Binding() {
-  const c = useColors();
-  return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', position: 'absolute', top: -9, left: 18, right: 18, zIndex: 1 }} pointerEvents="none">
-      {Array.from({ length: 11 }, (_, i) => <View key={i} style={{ width: 6, height: 20, borderRadius: 3, backgroundColor: c.dark ? '#6B6B6B' : '#B9B9B3', borderLeftWidth: 2, borderColor: c.dark ? '#A8A8A8' : '#E6E6E1' }} />)}
-    </View>
-  );
-}
+import { Button, Card, Chip, Divider, Empty, Icon, MonthSwitch, Press, s, Section, T, useMoney, useMonth } from '../../components/ui';
 
 export default function Calendar() {
   const c = useColors();
@@ -39,7 +30,7 @@ export default function Calendar() {
   const [sort, setSort] = useState<'date' | 'amount'>('date');
   const today = todayKey();
 
-  const { grid, days, pays, upcoming, paid, remaining, spent } = useMemo(() => {
+  const { grid, days, pays, upcoming, paid, remaining, spent, most } = useMemo(() => {
     const grid = monthGrid(ym, settings.weekStart);
     const all = paymentsBetween(plans, txs, grid[0], grid[grid.length - 1], today);
     const month = monthPeriod(ym);
@@ -49,11 +40,12 @@ export default function Calendar() {
     const upcoming = [...late, ...inMonth.filter((p) => p.status !== 'paid')];
     const days = new Map(groupByDate(txs.filter((t) => t.date >= grid[0] && t.date <= grid[grid.length - 1])).map((g) => [g.date, g]));
     const pays = new Map<string, Payment[]>();
+    const mine = [...days.values()].filter((g) => g.date >= month.from && g.date <= month.to);
     for (const p of all) pays.set(p.date, [...(pays.get(p.date) ?? []), p]);
     return {
       grid, days, pays, upcoming, paid: inMonth.filter((p) => p.status === 'paid'),
       remaining: sum(upcoming.filter((p) => p.type === 'expense').map((p) => p.amount)),
-      spent: sum([...days.values()].filter((g) => g.date >= month.from && g.date <= month.to).map((g) => g.expense)),
+      spent: sum(mine.map((g) => g.expense)), most: Math.max(1, ...mine.map((g) => g.expense)),
     };
   }, [ym, settings.weekStart, plans, txs, today, isNow]);
 
@@ -61,23 +53,14 @@ export default function Calendar() {
 
   return (
     <View style={{ flex: 1, paddingTop: top + 8 }}>
+      <View style={[s.wide, { flexDirection: 'row', paddingHorizontal: 8 }]}><MonthSwitch ym={ym} onStep={step} onPress={() => setPick(true)} long /></View>
       <Swipe onStep={step}>
-        <ScrollView contentContainerStyle={[s.wide, { padding: 14, paddingBottom: 40, gap: 26 }]}>
-          <View style={{ flexDirection: 'row', paddingHorizontal: 6 }}>
-            <View style={{ flex: 1 }}>
-              <T v="sub" w="m">Spent</T>
-              <AnimatedMoney v="hero" value={spent} hidden={settings.hideBalance} style={{ fontSize: 28 }} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <T v="sub" w="m">Still to pay</T>
-              <AnimatedMoney v="hero" value={remaining} hidden={settings.hideBalance} style={{ fontSize: 28 }} />
-            </View>
-          </View>
+        <ScrollView contentContainerStyle={[s.wide, { padding: 16, paddingBottom: 28, gap: 24 }]}>
+          <Ticket eye art="calendar" label={`Spent in ${MONTHS[ym.m]}`} value={spent} sub={spent ? `Most in a day: ${settings.hideBalance ? '••••' : money(most)}` : 'Nothing spent yet'}
+            facts={[['calendar-clock', 'Still to pay', remaining], ['check-circle', 'Paid', sum(paid.filter((p) => p.type === 'expense').map((p) => p.amount))]]} />
 
           <View>
-            <Binding />
-            <Card style={{ paddingTop: 16, paddingBottom: 10, paddingHorizontal: 6 }}>
-              <View style={{ alignItems: 'center' }}><MonthSwitch ym={ym} onStep={step} onPress={() => setPick(true)} long /></View>
+            <Card style={{ paddingVertical: 12, paddingHorizontal: 7 }}>
               <View style={{ flexDirection: 'row', paddingVertical: 6 }}>
                 {Array.from({ length: 7 }, (_, i) => <T key={i} v="small" style={{ flex: 1, textAlign: 'center' }}>{DAYS[(i + settings.weekStart) % 7].slice(0, 3)}</T>)}
               </View>
@@ -91,7 +74,9 @@ export default function Calendar() {
                   const isToday = k === today;
                   const label = `${p.d} ${MONTHS[p.m]}${g?.expense ? `, spent ${money(g.expense)}` : ''}${list.length ? `, ${list.length} planned` : ''}`;
                   return (
-                    <Press key={k} scale={0.92} onPress={() => setDay(k)} accessibilityLabel={label} style={{ width: '14.285%', height: 78, alignItems: 'center', opacity: out ? 0.35 : 1, paddingTop: 3, paddingBottom: 9 }}>
+                    <Press key={k} scale={0.92} onPress={() => setDay(k)} accessibilityLabel={label} style={{ width: '14.285%', height: 80, padding: 2, opacity: out ? 0.3 : 1 }}>
+                     {/* The more you spent on a day, the stronger its color. */}
+                     <View style={{ flex: 1, alignItems: 'center', paddingTop: 4, paddingBottom: 5, borderRadius: 16, backgroundColor: g?.expense && !settings.hideBalance ? tint(c.accent, 0.12 + 0.3 * (g.expense / Math.max(most, g.expense))) : tint(c.text, 0.04) }}>
                       <View style={{ minWidth: 26, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: isToday ? c.accent : 'transparent' }}>
                         <T w={isToday ? 's' : 'm'} maxFontSizeMultiplier={1.1} color={isToday ? c.onAccent : c.text} style={{ fontSize: 14 }}>{p.d}</T>
                       </View>
@@ -106,8 +91,9 @@ export default function Calendar() {
                         </View>
                       )}
                       <View style={{ flex: 1 }} />
-                      {!!g?.expense && !settings.hideBalance && <T w="m" numberOfLines={1} maxFontSizeMultiplier={1} color={c.expense} style={{ fontSize: 11, lineHeight: 15 }}>{compact(g.expense, settings)}</T>}
+                      {!!g?.expense && !settings.hideBalance && <T w="m" numberOfLines={1} maxFontSizeMultiplier={1} color={c.text} style={{ fontSize: 11, lineHeight: 15 }}>{compact(g.expense, settings)}</T>}
                       {!g?.expense && !!g?.income && !settings.hideBalance && <T w="m" numberOfLines={1} maxFontSizeMultiplier={1} color={c.income} style={{ fontSize: 11, lineHeight: 15 }}>+{compact(g.income, settings)}</T>}
+                     </View>
                     </Press>
                   );
                 })}

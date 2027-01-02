@@ -8,7 +8,8 @@ import { attempt } from '../lib/share';
 import { useStore } from '../store';
 import { toast } from '../components/feedback';
 import { ConfirmSheet, Sheet } from '../components/Sheet';
-import { tint, useColors } from '../components/theme';
+import { INK, POP, useColors } from '../components/theme';
+import { Ticket } from '../components/ticket';
 import { Button, Card, Divider, Empty, Icon, IconButton, Press, Row, Screen, Section, T, Toggle } from '../components/ui';
 
 const at = (d: Date) => `${fmtFull(toKey(d))}, ${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')} ${d.getHours() < 12 ? 'AM' : 'PM'}`;
@@ -32,14 +33,8 @@ const MOVE = [
 
 /** The invitation shown before Drive can be used, with whatever the next step is below it. */
 function Invite({ title, text, children }: { title: string; text: string; children: ReactNode }) {
-  const c = useColors();
   return (
-    <Card style={{ alignItems: 'center', paddingHorizontal: 24, paddingVertical: 30, gap: 10 }}>
-      <View style={{ width: 76, height: 76, borderRadius: 38, alignItems: 'center', justifyContent: 'center', backgroundColor: tint(c.accent, 0.16), marginBottom: 6 }}><Icon name="google-drive" size={38} color={c.accentText} /></View>
-      <T v="title" style={{ fontSize: 20, textAlign: 'center' }}>{title}</T>
-      <T v="sub" style={{ textAlign: 'center', lineHeight: 21, fontSize: 15, marginBottom: 12 }}>{text}</T>
-      {children}
-    </Card>
+    <Ticket art="backup" label={title} text={text}>{children}</Ticket>
   );
 }
 const WHAT = 'Money Manager saves your backups in a folder on your Google Drive.';
@@ -73,22 +68,23 @@ export default function BackupScreen() {
     if (drive && lastBackup) listBackups().then(setList).catch(() => {});
   }, [drive, lastBackup]);
 
-  const newPhone = <Press onPress={() => setHelp(true)} style={{ padding: 10 }}><T w="m" color={c.accentText} style={{ fontSize: 15 }}>Moving to a new phone? See how</T></Press>;
+  const newPhone = <Press onPress={() => setHelp(true)} style={{ padding: 6, alignItems: 'center' }}><T w="m" color={INK.sub} style={{ fontSize: 15 }}>Moving to a new phone? See how</T></Press>;
   return (
-    <Screen title="Google Drive backup" right={busy ? <ActivityIndicator color={c.accentText} style={{ marginRight: 14 }} /> : undefined}>
+    <Screen title="Google Drive backup" right={busy ? <ActivityIndicator color={c.accentText} /> : undefined}>
       {!driveReady ? (
         <Invite title="Back up to the cloud" text="Google sign-in is not switched on in this version yet. Until it is, save a copy of your data with Export, and bring it back with Import.">
           <Button title="Export a copy" icon="export-variant" onPress={() => router.push('/export')} style={{ alignSelf: 'stretch' }} />
         </Invite>
       ) : !checked ? null : !me ? (
         <Invite title="Back up to the cloud" text={WHAT}>
-          <Press disabled={busy} onPress={() => run(async () => enter(await signIn()))} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, alignSelf: 'stretch', minHeight: 52, borderRadius: 26, borderWidth: 1, borderColor: c.faint }}>
-            <GoogleG /><T w="s">Sign in with Google</T>
+          <Press disabled={busy} onPress={() => run(async () => enter(await signIn()))} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, alignSelf: 'stretch', minHeight: 56, borderRadius: 28, backgroundColor: '#FFFFFF' }}>
+            <GoogleG /><T w="b" color={INK.panel}>Sign in with Google</T>
           </Press>
           {newPhone}
         </Invite>
       ) : (
         <>
+          {me.drive && <Ticket art="backup" label={list?.length ? 'Safe in your Drive' : 'Back up to Drive'} text={list?.length ? 'Your backups are ready for a new phone.' : 'Keep a copy for your next phone.'} facts={[['cloud-check-outline', 'Last backup', lastBackup ? fmtFull(toKey(new Date(lastBackup))) : 'Never'], ['folder-outline', 'Kept', list ? String(list.length) : '…']]} />}
           <Section title="Google account">
             <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16 }}>
               {me.photo ? <Image source={{ uri: me.photo }} style={{ width: 46, height: 46, borderRadius: 23 }} accessibilityIgnoresInvertColors /> : <Icon name="account-circle" size={46} />}
@@ -130,7 +126,7 @@ export default function BackupScreen() {
       <Sheet open={help} onClose={() => setHelp(false)} title="Moving to a new phone">
         {MOVE.map((x, i) => (
           <View key={x} style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
-            <View style={{ width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: c.raised }}><T w="s" style={{ fontSize: 14 }}>{i + 1}</T></View>
+            <View style={{ width: 32, height: 32, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: POP[i] }}><T w="b" color={INK.panel} style={{ fontSize: 14 }}>{i + 1}</T></View>
             <T style={{ flex: 1, lineHeight: 22, fontSize: 15 }}>{x}</T>
           </View>
         ))}

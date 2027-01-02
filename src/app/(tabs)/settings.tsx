@@ -11,8 +11,9 @@ import { useStore } from '../../store';
 import { AccentSheet } from '../../components/AccentSheet';
 import { toast } from '../../components/feedback';
 import { ConfirmSheet, PickSheet, SHEET_GAP } from '../../components/Sheet';
-import { Card, Divider, Icon, Press, Row, s, T } from '../../components/ui';
+import { Card, Divider, Row, s, T } from '../../components/ui';
 import { useColors } from '../../components/theme';
+import { Shortcuts } from '../../components/Shortcuts';
 
 const THEMES: Record<S['theme'], [string, string]> = { system: ['System default', 'theme-light-dark'], light: ['Light', 'white-balance-sunny'], dark: ['Dark', 'weather-night'] };
 
@@ -24,39 +25,32 @@ export default function Settings() {
   const c = useColors();
   const close = () => setSheet(null);
   const go = (to: '/currency' | '/general' | '/widgets' | '/messages' | '/backup' | '/import' | '/export' | '/about') => () => router.push(to);
-  const big = [['Categories', 'shape-outline', '#2FA58A', '/categories'], ['Goals', 'target', '#EA7799', '/goals'], ['Budgets', 'chart-donut', '#F2914A', '/budgets'], ['Payments', 'calendar-sync-outline', '#AB77CC', '/payments']] as const;
   return (
     <>
       <ScrollView contentContainerStyle={[s.wide, { padding: 16, paddingTop: top + 20, paddingBottom: 36, gap: 14 }]}>
-        <T style={{ fontSize: 28, marginBottom: 6, marginLeft: 4 }} w="b" accessibilityRole="header">Settings</T>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-          {big.map(([label, icon, color, to]) => (
-            <Press key={label} onPress={() => router.push(to)} accessibilityLabel={label === 'Payments' ? 'Planned payments' : label} style={{ flexBasis: '45%', flexGrow: 1 }}>
-              <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 18, minHeight: 66 }}><Icon name={icon} size={26} color={color} /><T w="m">{label}</T></Card>
-            </Press>
-          ))}
-        </View>
+        <T style={{ fontSize: 32, letterSpacing: -0.8, marginBottom: 6, marginLeft: 4 }} w="b" accessibilityRole="header">Settings</T>
+        <Shortcuts />
         <Card>
           <Row icon="palette-outline" title="Theme" value={THEMES[settings.theme][0]} onPress={() => setSheet('theme')} />
-          <Divider inset={60} />
+          <Divider inset={70} />
           <Row icon="format-color-fill" title="Button color" value={ACCENTS.find(([, hex]) => hex === settings.accent)?.[0] ?? settings.accent} onPress={() => setSheet('accent')}
-            right={<View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: c.accent }} />} />
-          <Divider inset={60} />
+            right={<View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: c.accent }} />} />
+          <Divider inset={70} />
           <Row icon="currency-usd" title="Main currency" value={settings.currency} onPress={go('/currency')} />
-          <Divider inset={60} />
+          <Divider inset={70} />
           <Row icon="message-text-outline" title="Read from messages" value={messages} onPress={go('/messages')} />
-          <Divider inset={60} />
+          <Divider inset={70} />
           <Row icon="widgets-outline" title="Widgets" onPress={go('/widgets')} />
-          <Divider inset={60} />
+          <Divider inset={70} />
           <Row icon="cog-outline" title="General settings" onPress={go('/general')} />
         </Card>
         <Card>
           <Row icon="google-drive" title="Google Drive backup" value={!driveReady ? 'Not set up' : settings.autoBackup ? 'On' : 'Off'} onPress={go('/backup')} />
-          <Divider inset={60} />
+          <Divider inset={70} />
           <Row icon="tray-arrow-down" title="Import" onPress={go('/import')} />
-          <Divider inset={60} />
+          <Divider inset={70} />
           <Row icon="tray-arrow-up" title="Export" onPress={go('/export')} />
-          <Divider inset={60} />
+          <Divider inset={70} />
           <Row icon="trash-can-outline" title="Reset data" danger onPress={() => setSheet('reset')} />
         </Card>
         <Card><Row icon="information-outline" title="About" onPress={go('/about')} /></Card>

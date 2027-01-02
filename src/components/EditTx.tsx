@@ -9,9 +9,10 @@ import { useSettings, useStore } from '../store';
 import { toast } from './feedback';
 import { tick } from './haptics';
 import { AmountSheet, DateSheet } from './Sheet';
-import { tint, useColors } from './theme';
+import { useColors } from './theme';
+import { Glyph, Ticket } from './ticket';
 import { removeTx } from './tx';
-import { Button, Card, Divider, Field, Icon, IconButton, Press, Row, Screen, Section, T, Tile, useMoney } from './ui';
+import { Button, Card, Divider, Field, Icon, IconButton, Press, Row, Screen, Section, Segments, T, Tile } from './ui';
 
 /** Takes an entry off the list and offers to put it back. */
 export const ignore = (p: Pending) => {
@@ -22,7 +23,6 @@ export const ignore = (p: Pending) => {
 /** Changes a saved transaction, or one found in a message that is still waiting for review. */
 export function EditTx({ old, draft }: { old?: Transaction; draft?: Pending }) {
   const c = useColors();
-  const money = useMoney();
   const start = (old ?? draft)!;
   const foreign = draft?.warn === 'currency' ? `${draft.currency} ${draft.amount}` : '';
   const categories = useStore((x) => x.categories);
@@ -34,7 +34,7 @@ export function EditTx({ old, draft }: { old?: Transaction; draft?: Pending }) {
   const [date, setDate] = useState(start.date);
   const [sheet, setSheet] = useState<'amount' | 'date' | null>(null);
   const saved = useRef(false);
-  const color = type === 'income' ? c.income : c.expense;
+  const cat = categories.find((x) => x.id === categoryId);
   const day = relDay(date);
 
   const save = () => {
@@ -64,27 +64,10 @@ export function EditTx({ old, draft }: { old?: Transaction; draft?: Pending }) {
         </View>
       )}
     >
-      <Card style={{ padding: 16, gap: 14 }}>
-        {!(expensesOnly && type === 'expense') && <View style={{ flexDirection: 'row', gap: 4, padding: 4, borderRadius: 16, backgroundColor: c.raised }}>
-          {(['expense', 'income'] as const).map((k) => {
-            const on = k === type;
-            const col = k === 'income' ? c.income : c.expense;
-            return (
-              <Press key={k} accessibilityState={{ selected: on }} onPress={() => { if (!on) { setType(k); setCategory(undefined); } }} style={{ flex: 1, minHeight: 42, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? tint(col, 0.2) : 'transparent' }}>
-                <T w="s" color={on ? col : c.sub}>{k === 'income' ? 'Income' : 'Expense'}</T>
-              </Press>
-            );
-          })}
-        </View>}
-        <Press scale={0.985} onPress={() => setSheet('amount')} accessibilityLabel={`Amount ${money(amount)}, change`} style={{ alignItems: 'center', paddingVertical: 6, gap: 4 }}>
-          <T numberOfLines={1} adjustsFontSizeToFit w="b" color={amount ? color : c.faint} style={{ fontSize: 42, letterSpacing: -0.8 }}>{money(amount)}</T>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-            <Icon name="pencil-outline" size={15} />
-            <T v="sub">{amount ? 'Tap to change the amount' : 'Tap to enter the amount'}</T>
-          </View>
-        </Press>
-        {!!foreign && <T v="sub" style={{ textAlign: 'center', lineHeight: 20 }}>The message says {foreign}. Enter what you paid in your currency.</T>}
-      </Card>
+      <Ticket color={cat?.color} label={day === 'Today' || day === 'Yesterday' ? day : fmtFull(date)} value={amount} onPress={() => setSheet('amount')} sub={amount ? 'Tap to change the amount' : 'Tap to enter the amount'} art={cat ? <Glyph icon={cat.icon} color={cat.color} size={92} /> : 'mark'}
+        facts={[['shape-outline', 'Category', cat?.name ?? 'Choose one'], ['swap-vertical', 'Type', type === 'income' ? 'Income' : 'Expense']]} />
+      {!!foreign && <T v="sub" style={{ textAlign: 'center', lineHeight: 20 }}>The message says {foreign}. Enter what you paid in your currency.</T>}
+      {!(expensesOnly && type === 'expense') && <Segments options={[['expense', 'Expense'], ['income', 'Income']] as const} value={type} onChange={(k) => { if (k !== type) { setType(k); setCategory(undefined); } }} />}
 
       <Section title="Details">
         <Card style={{ paddingTop: 16 }}>

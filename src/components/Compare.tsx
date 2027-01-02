@@ -7,7 +7,8 @@ import type { Period, TxType } from '../lib/types';
 import { useSettings, useTx } from '../store';
 import { CompareBars, CompareLines } from './charts';
 import { RangeSheet } from './RangeSheet';
-import { useColors } from './theme';
+import { INK, useColors } from './theme';
+import { Ticket } from './ticket';
 import { AnimatedMoney, Card, Chip, Divider, Empty, Icon, IconButton, Press, s, Section, T, Tile, Toggle, useCategory, useMoney } from './ui';
 
 type Unit = 'week' | 'month' | 'year' | 'custom';
@@ -69,7 +70,7 @@ export function Compare() {
 
   return (
     <View style={{ gap: 18 }}>
-      <View style={s.wrap}>{UNITS.map(([u, label]) => <Chip key={u} label={label} on={unit === u} onPress={() => { setUnit(u); setPicks(first()); }} />)}</View>
+      <View style={[s.wrap, { paddingTop: 4 }]}>{UNITS.map(([u, label]) => <Chip key={u} label={label} on={unit === u} onPress={() => { setUnit(u); setPicks(first()); }} />)}</View>
       <Card>
         {full.map((p, i) => (
           <Fragment key={picks[i].color}>
@@ -114,14 +115,15 @@ export function Compare() {
       )}
       {!r.rows.length ? <Empty icon="compare" title="Nothing to compare yet" text={`${many ? 'None of these periods has' : 'Neither period has'} any ${type}.`} /> : (
         <>
-          <Card style={{ padding: 18, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            {!many && diff !== 0 && <Icon name={diff < 0 ? 'arrow-down' : 'arrow-up'} color={good ? c.income : c.expense} />}
-            <T style={{ flex: 1, lineHeight: 23 }}>
-              {low === high ? `You ${verb} the same in ${many ? 'all of them' : 'both'}.`
-                : many ? <>You {verb} the most in <T w="s">{used[high].label}</T> and the least in <T w="s">{used[low].label}</T>. The average is <T w="s">{show(r.average)}</T>.</>
-                : <>You {verb} <T w="s">{of !== undefined ? (gap ?? '') : money(Math.abs(diff))} {diff > 0 ? 'more' : 'less'}</T> in {used[0].label} than in {used[1].label}{gap && of === undefined ? ` (${gap})` : ''}.</>}
-            </T>
-          </Card>
+          <Ticket art="chart" label={low === high ? 'No difference' : many ? 'The average of them' : `${names[0]} against ${names[1]}`}
+            value={low === high ? 'The same' : many ? show(r.average) : `${of !== undefined ? (gap ?? '') : money(Math.abs(diff))}`}
+            sub={low === high ? `You ${verb} the same in ${many ? 'all of them' : 'both'}.` : many ? `You ${verb} the most in ${names[high]} and the least in ${names[low]}.` : (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
+                <Icon name={diff < 0 ? 'trending-down' : 'trending-up'} size={18} color={good ? INK.good : INK.bad} />
+                <T v="sub" w="s" color={good ? INK.good : INK.bad} style={{ fontSize: 13 }}>{diff > 0 ? 'More' : 'Less'} {verb}{gap && of === undefined ? `, ${gap}` : ''}</T>
+              </View>
+            )}
+            facts={low === high ? undefined : [['arrow-up', 'Most', show(r.totals[high])], ['arrow-down', 'Least', show(r.totals[low])]]} />
           <Card style={{ padding: 18 }}><CompareLines sets={used.map((period, i) => ({ period, name: dates ? names[i] : period.label, color: colors[i], days: r.days[i] }))} of={of || undefined} /></Card>
           <Section title="By category">
             <Card>

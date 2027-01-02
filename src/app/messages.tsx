@@ -11,6 +11,7 @@ import { fromPaste, summary, syncMessages } from '../sms/sync';
 import { toast } from '../components/feedback';
 import { DateSheet, PickSheet, Sheet, SHEET_GAP } from '../components/Sheet';
 import { useColors } from '../components/theme';
+import { Ticket } from '../components/ticket';
 import { Button, Card, Divider, Field, Row, Screen, Section, T, Toggle } from '../components/ui';
 
 const WHEN: { value: When; label: string; sub: string }[] = [
@@ -66,6 +67,7 @@ export default function Messages() {
   const pasteRow = <Card><Row icon="content-paste" title="Paste a message" sub="Turn one bank message into a transaction" onPress={() => setSheet('paste')} /></Card>;
   return (
     <Screen title="Read from messages">
+      <Ticket art="messages" label="Let your texts do the typing" text="Bank messages become transactions." facts={canRead && st.on ? [['account-multiple-check-outline', 'Senders', String(st.senders.length)], ['clipboard-check-outline', 'To review', String(st.pending.length)]] : undefined} />
       {canRead ? (
         <>
           <Card><Row icon="message-text-outline" title="Read from messages" sub="Finds payments in your bank’s text messages and adds them" right={<Toggle label="Read from messages" value={st.on} onChange={(v) => void turn(v)} />} /></Card>
@@ -75,11 +77,11 @@ export default function Messages() {
               <Section title="Options">
                 <Card>
                   <Row icon="account-multiple-check-outline" title="Read messages from" value={st.senders.length ? `${st.senders.length} chosen` : 'Choose'} onPress={() => router.push('/message-senders')} />
-                  <Divider inset={60} />
+                  <Divider inset={70} />
                   <Row icon="clock-outline" title="When to check" value={WHEN.find((w) => w.value === st.when)?.label} onPress={() => setSheet('when')} />
-                  <Divider inset={60} />
+                  <Divider inset={70} />
                   <Row icon="calendar-start" title="Read messages since" value={fmtFull(since)} onPress={() => setSheet('since')} />
-                  <Divider inset={60} />
+                  <Divider inset={70} />
                   <Row icon="check-decagram-outline" title="Need approval to add" sub={st.approve ? 'You confirm or edit each one first' : 'Added straight away. Possible duplicates still wait for you.'} right={<Toggle label="Need approval to add" value={st.approve} onChange={(approve) => save({ approve })} />} />
                 </Card>
               </Section>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Pressable, View, type LayoutChangeEvent } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { Easing, useAnimatedProps, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
@@ -18,12 +18,15 @@ const ease = Easing.out(Easing.cubic);
 export type Slice = { id: string; share: number; color: string };
 const R = 74;
 const LEN = 2 * Math.PI * R;
-function Arc({ from, share, color, t, gap }: { from: number; share: number; color: string; t: SharedValue<number>; gap: number }) {
+function Arc({ from, share, color, t, gap, light }: { from: number; share: number; color: string; t: SharedValue<number>; gap: number; light?: boolean }) {
   const props = useAnimatedProps(() => {
-    const len = Math.max(0.5, (share * LEN - gap) * t.value);
-    return { strokeDasharray: [len, LEN - len], strokeDashoffset: -from * LEN * t.value };
+    // The light stops short of both ends, and sits nearer the outer edge.
+    const k = light ? (R + 9) / R : 1;
+    const trim = light ? 7 : 0;
+    const len = Math.max(light ? 0 : 0.5, ((share * LEN - gap) * k - trim * 2) * t.value);
+    return { strokeDasharray: [len, LEN * k - len], strokeDashoffset: -(from * LEN * k + trim) * t.value };
   });
-  return <ACircle cx={100} cy={100} r={R} fill="none" stroke={color} strokeWidth={34} animatedProps={props} />;
+  return <ACircle cx={100} cy={100} r={light ? R + 9 : R} fill="none" stroke={light ? '#FFFFFF' : color} strokeOpacity={light ? 0.38 : 1} strokeWidth={light ? 4 : 34} animatedProps={props} />;
 }
 /** Donut that sweeps open. Re-mount with a new key to replay. */
 export function Donut({ slices, label, value, size = 230 }: { slices: Slice[]; label: string; value: string; size?: number }) {
@@ -33,10 +36,10 @@ export function Donut({ slices, label, value, size = 230 }: { slices: Slice[]; l
   return (
     <View style={{ width: size, height: size, alignSelf: 'center', alignItems: 'center', justifyContent: 'center' }} accessible accessibilityLabel={`${label} ${value}`}>
       <Svg width={size} height={size} viewBox="0 0 200 200" style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
-        {slices.map((x) => { const from = at; at += x.share; return <Arc key={x.id} from={from} share={x.share} color={x.color} t={t} gap={slices.length > 1 ? 2 : 0} />; })}
+        {slices.map((x) => { const from = at; at += x.share; const look = { from, share: x.share, color: x.color, t, gap: slices.length > 1 ? 4 : 0 }; return <Fragment key={x.id}><Arc {...look} />{x.share > 0.045 && <Arc {...look} light />}</Fragment>; })}
       </Svg>
       <T v="sub">{label}</T>
-      <T w="b" style={{ fontSize: 21 }}>{value}</T>
+      <T w="b" style={{ fontSize: 24, letterSpacing: -0.5 }}>{value}</T>
     </View>
   );
 }
@@ -64,7 +67,7 @@ function Bar({ h, color }: { h: number; color: string }) {
   const v = useSharedValue(0);
   useEffect(() => { v.value = withTiming(h, { duration: ms(420), easing: ease }); }, [h, v]);
   const a = useAnimatedStyle(() => ({ height: v.value }));
-  return <Animated.View style={[{ flex: 1, maxWidth: 14, backgroundColor: color, borderTopLeftRadius: 4, borderTopRightRadius: 4 }, a]} />;
+  return <Animated.View style={[{ flex: 1, maxWidth: 14, backgroundColor: color, borderRadius: 7 }, a]} />;
 }
 
 const H = 170;
@@ -147,7 +150,7 @@ export function CompareLines({ sets, of }: { sets: Series[]; of?: number }) {
               <Svg width={w} height={H + 6}>
                 {[1, 0.5, 0].map((k) => <Line key={k} x1={0} x2={w} y1={y(max * k)} y2={y(max * k)} stroke={c.line} strokeWidth={1} />)}
                 {at !== null && <Line x1={x(at)} x2={x(at)} y1={0} y2={H} stroke={c.sub} strokeWidth={1} />}
-                {drawn.map((z) => <Path key={z.k} d={line(z.days)} stroke={z.color} strokeWidth={2} fill="none" strokeLinejoin="round" strokeLinecap="round" />)}
+                {drawn.map((z) => <Path key={z.k} d={line(z.days)} stroke={z.color} strokeWidth={3} fill="none" strokeLinejoin="round" strokeLinecap="round" />)}
                 {drawn.map((z) => { const k = at ?? z.days.length - 1; return z.days[k] === undefined ? null : <Circle key={z.k} cx={x(k)} cy={y(z.days[k])} r={5} fill={z.color} stroke={c.card} strokeWidth={2} />; })}
               </Svg>
             )}
@@ -161,7 +164,7 @@ export function CompareLines({ sets, of }: { sets: Series[]; of?: number }) {
 
 /** One thin bar per period. With `rows`, each bar also gets its name and value. */
 export function CompareBars({ values, colors, max, rows, nameWidth = 62 }: { values: number[]; colors: string[]; max: number; rows?: { name: string; value: string }[]; nameWidth?: number }) {
-  const bar = (v: number, k: number) => <View style={{ height: 7, width: `${max ? Math.max(v ? 1 : 0, (v / max) * 100) : 0}%`, backgroundColor: colors[k], borderTopRightRadius: 4, borderBottomRightRadius: 4 }} />;
+  const bar = (v: number, k: number) => <View style={{ height: 9, width: `${max ? Math.max(v ? 1 : 0, (v / max) * 100) : 0}%`, backgroundColor: colors[k], borderRadius: 5 }} />;
   if (!rows) return <View style={{ gap: 2 }}>{values.map((v, k) => <View key={k}>{bar(v, k)}</View>)}</View>;
   return (
     <View style={{ gap: 5 }}>

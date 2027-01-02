@@ -17,7 +17,7 @@ export function RangeSheet({ open, onClose, value, onPick, title = 'Custom range
     <Sheet open={open} onClose={onClose} title={title}>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         {([['From', from, 'from'], ['To', to, 'to']] as const).map(([label, v, k]) => (
-          <Press key={k} onPress={() => setEdit(k)} accessibilityLabel={`${label} ${fmtFull(v)}`} style={{ flex: 1, backgroundColor: c.raised, borderRadius: 16, padding: 15, gap: 3 }}>
+          <Press key={k} onPress={() => setEdit(k)} accessibilityLabel={`${label} ${fmtFull(v)}`} style={{ flex: 1, backgroundColor: c.raised, borderRadius: 22, padding: 16, gap: 3 }}>
             <T v="label">{label}</T><T w="s">{fmtFull(v)}</T>
           </Press>
         ))}

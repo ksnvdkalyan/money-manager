@@ -7,9 +7,10 @@ import { describeFreq, nextOccurrence, paymentsBetween, planHistory, type Paymen
 import { useStore } from '../store';
 import { toast } from '../components/feedback';
 import { PaymentSheet } from '../components/payments';
-import { Blocks, Facts, Hero, Pill, useSoft } from '../components/progress';
+import { Blocks, Facts, Pill, Shine } from '../components/progress';
 import { Sheet } from '../components/Sheet';
-import { useColors } from '../components/theme';
+import { INK, useColors } from '../components/theme';
+import { Ticket } from '../components/ticket';
 import { PlanMark } from '../components/tx';
 import { Button, Card, Divider, Empty, Icon, IconButton, Press, Screen, Section, T, useCategory, useMoney } from '../components/ui';
 
@@ -22,7 +23,6 @@ export default function Payment() {
   const txs = useStore((x) => x.transactions);
   const paySkipped = useStore((x) => x.paySkipped);
   const cat = useCategory()(p?.categoryId ?? '');
-  const soft = useSoft(cat?.color ?? c.accent);
   const today = todayKey();
   const h = useMemo(() => p && planHistory(p, txs, today), [p, txs, today]);
   const [payment, setPayment] = useState<Pay | null>(null);
@@ -31,7 +31,7 @@ export default function Payment() {
   if (!p || !h) return <Screen title="Planned payment"><Empty icon="calendar-remove-outline" title="This plan was deleted" text="Payments already recorded stay in your history." /></Screen>;
 
   const income = p.type === 'income';
-  const paidWord = income ? 'received' : 'paid';
+  const color = cat?.color ?? c.accent;
   const next = nextOccurrence(p);
   const settled = h.paid + h.skipped;
   const open = (date: string, tx?: Turn['tx']) => {
@@ -52,39 +52,23 @@ export default function Payment() {
   const turns = all ? h.turns : h.turns.slice(0, 12);
   return (
     <Screen title="Planned payment" right={<IconButton icon="pencil-outline" label="Edit the plan" onPress={() => router.push({ pathname: '/plan-edit', params: { id: p.id } })} />}>
-      <Hero color={cat?.color ?? c.accent}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <View style={{ flex: 1, gap: 3 }}>
-            <T v="title" numberOfLines={2} style={{ fontSize: 20 }}>{p.note || cat?.name || 'Payment'}</T>
-            <T v="hero" numberOfLines={1} adjustsFontSizeToFit>{money(p.amount)}</T>
-            <T v="sub" color={soft.sub}>{describeFreq(p)}{next ? ` · ${next < today ? 'was due' : 'next'} ${fmtSmart(next)}` : ''}</T>
+      <Ticket color={color} label={p.note || cat?.name || 'Payment'} value={p.amount} sub={`${describeFreq(p)}${next ? ` · ${next < today ? 'was due' : 'next'} ${fmtSmart(next)}` : ''}`} art={<View style={{ paddingBottom: 26, paddingRight: 6 }}><PlanMark note={p.note} categoryId={p.categoryId} image={p.image} size={92} /></View>}
+        facts={[['check-circle', income ? 'Received' : 'Paid', h.total !== undefined ? `${h.paid} of ${h.total}` : String(h.paid)], ['sigma', 'So far', h.paidSum], ['debug-step-over', 'Skipped', h.skipped ? String(h.skipped) : 'None']]}>
+        {h.total !== undefined ? <Blocks value={settled / h.total} count={Math.max(1, Math.min(12, h.total))} color={color} /> : h.turns.length > 0 && (
+          <View style={{ flexDirection: 'row', gap: 6 }} accessible accessibilityLabel={`Last ${Math.min(12, h.turns.length)} payments`}>
+            {[...h.turns.slice(0, 12)].reverse().map((t) => (
+              <View key={t.date} style={{ flex: 1, maxWidth: 56, height: 42, borderRadius: 14, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: t.status === 'paid' ? color : '#2C2C34' }}>
+                {t.status === 'paid' ? <Shine /> : <Icon name={t.status === 'skipped' ? 'minus' : t.status === 'overdue' ? 'exclamation' : 'circle-small'} size={18} color={t.status === 'overdue' ? INK.bad : INK.text} />}
+              </View>
+            ))}
           </View>
-          <PlanMark note={p.note} categoryId={p.categoryId} image={p.image} size={76} />
-        </View>
-        {h.total !== undefined ? (
-          <>
-            <Blocks value={settled / h.total} count={Math.max(1, Math.min(12, h.total))} color={soft.strong} track={soft.raised} />
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T w="s">{h.paid} of {h.total} {paidWord}</T><T v="sub" color={soft.sub}>{settled < h.total ? `${money(round2((h.total - settled) * p.amount))} to go` : 'All done'}</T></View>
-          </>
-        ) : (
-          <>
-            <View style={{ flexDirection: 'row', gap: 6 }} accessible accessibilityLabel={`Last ${Math.min(12, h.turns.length)} payments`}>
-              {[...h.turns.slice(0, 12)].reverse().map((t) => (
-                <View key={t.date} style={{ flex: 1, maxWidth: 40, height: 38, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: t.status === 'paid' ? soft.strong : soft.raised }}>
-                  {t.status !== 'paid' && <Icon name={t.status === 'skipped' ? 'minus' : t.status === 'overdue' ? 'exclamation' : 'circle-small'} size={18} color={t.status === 'overdue' ? c.danger : c.text} />}
-                </View>
-              ))}
-            </View>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T w="s">{h.paid} {paidWord}</T><T v="sub" color={soft.sub}>{money(h.paidSum)} so far</T></View>
-          </>
         )}
-      </Hero>
+      </Ticket>
 
       <View style={{ gap: 2 }}>
         <View style={{ flexDirection: 'row' }}>{h.overdue ? <Pill icon="alert-circle" label={`${h.overdue} overdue`} tone="bad" /> : !next ? <Pill icon="check-circle" label="Finished" tone="good" /> : <Pill icon="check" label="Up to date" tone="good" />}</View>
         <Facts rows={[
-          [income ? 'Received so far' : 'Paid so far', money(h.paidSum)],
-          ['Skipped', h.skipped ? String(h.skipped) : 'None', h.skipped ? c.danger : undefined],
+          h.total !== undefined && settled < h.total && ['Left to pay', money(round2((h.total - settled) * p.amount))],
           ['Recorded', p.auto ? 'Automatically, on the day' : 'When you mark it'],
           !!p.endDate && ['Ends', fmtFull(p.endDate)],
         ]} />

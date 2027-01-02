@@ -26,8 +26,8 @@ export function AccentSheet({ open, onClose }: { open: boolean; onClose: () => v
           const shown = accentColors(hex, c.bg, c.card);
           return (
             <Press key={hex} scale={0.9} onPress={() => pick(hex)} accessibilityLabel={name} accessibilityState={{ selected: on }} style={{ width: '25%', alignItems: 'center', gap: 6 }}>
-              <View style={{ width: 52, height: 52, borderRadius: 26, borderWidth: 2, borderColor: on ? c.text : 'transparent', padding: 3 }}>
-                <View style={{ flex: 1, borderRadius: 22, backgroundColor: shown.accent, alignItems: 'center', justifyContent: 'center' }}>{on && <Icon name="check" color={shown.onAccent} />}</View>
+              <View style={{ width: 52, height: 56, borderRadius: 21, borderWidth: 2.5, borderColor: on ? c.text : 'transparent', padding: 3 }}>
+                <View style={{ flex: 1, borderRadius: 16, backgroundColor: shown.accent, alignItems: 'center', justifyContent: 'center' }}>{on && <Icon name="check" color={shown.onAccent} />}</View>
               </View>
               <T v="small" color={on ? c.text : undefined} w={on ? 's' : 'r'}>{name}</T>
             </Press>

@@ -1,3 +1,4 @@
+import { createContext, useContext } from 'react';
 import { useColorScheme } from 'react-native';
 import { accentColors, mix, readable } from '../lib/color';
 import { useSettings } from '../store';
@@ -12,12 +13,22 @@ const light: typeof dark = {
   income: '#2A7A3A', expense: '#C0353F', danger: '#B3261E', dangerBg: '#FBE4E2', scrim: 'rgba(20,20,16,0.42)',
   series: ['#B87900', '#3B6FD4', '#E0602C', '#00A583', '#7040CC', '#2E8F2C'], chartIncome: '#2FA58A', chartExpense: '#E5695F', tint: 0.15,
 };
+/** The black panels look the same in both themes, so their colors are their own. */
+export const INK = { panel: '#17171B', text: '#FFFFFF', sub: '#A6A6AE', good: '#C6F24E', bad: '#FF9C8F' };
+const ink: typeof dark = { ...dark, bg: INK.panel, card: INK.panel, raised: '#2C2C34', line: '#34343D', text: INK.text, sub: INK.sub, faint: '#62626C', chartIncome: '#C6F24E', chartExpense: '#9D86FF' };
+/** Everything inside takes the colors of the black panels. */
+export const Ink = createContext(false);
+
+/** Bright colors for icon badges and tiles, all clear enough behind a black icon. */
+export const POP = ['#A78BFF', '#C6F24E', '#FF9A5C', '#FF8DBB', '#6EC6FF', '#FFD54A', '#5FE0B7'];
+export const pop = (key: string) => POP[[...key].reduce((n, x) => (n * 31 + x.charCodeAt(0)) >>> 0, 7) % POP.length];
+
 export type Colors = typeof dark & ReturnType<typeof accentColors>;
 
 // Every piece of text asks for the colours, so each theme and accent pair is worked out once.
 const made = new Map<string, Colors>();
 const themed = (base: typeof dark, accent: string) => {
-  const key = `${base.dark}${accent}`;
+  const key = `${base.bg}${accent}`;
   let c = made.get(key);
   if (!c) made.set(key, (c = { ...base, ...accentColors(accent, base.bg, base.card) }));
   return c;
@@ -26,12 +37,13 @@ const themed = (base: typeof dark, accent: string) => {
 export const useColors = (): Colors => {
   const system = useColorScheme();
   const { theme, accent } = useSettings();
-  return themed((theme === 'system' ? system : theme) === 'light' ? light : dark, accent);
+  const inside = useContext(Ink);
+  return themed(inside ? ink : (theme === 'system' ? system : theme) === 'light' ? light : dark, accent);
 };
 
-/** What the home screen widgets need, which draw outside React. */
-export const palette = (isDark: boolean, accent: string) => {
-  const c = themed(isDark ? dark : light, accent);
+/** What the home screen widgets need, which draw outside React. They are black panels too. */
+export const palette = (accent: string) => {
+  const c = themed(ink, accent);
   return { bg: c.card, text: c.text, sub: c.sub, track: c.raised, accent: c.accent, accentText: c.accentText, onAccent: c.onAccent };
 };
 

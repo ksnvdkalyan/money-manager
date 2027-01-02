@@ -17,8 +17,8 @@ import { PlanIcon } from '../components/PlanIcon';
 import { layout } from '../components/motion';
 import { moves, ms } from '../components/speed';
 import { DateSheet, Keypad, Sheet } from '../components/Sheet';
-import { font, tint, useColors } from '../components/theme';
-import { Button, Icon, IconButton, Press, s, Screen, T, Tile, useMoney } from '../components/ui';
+import { font, Ink, INK, useColors } from '../components/theme';
+import { Button, Icon, IconButton, Press, s, Screen, Segments, T, Tile, useMoney } from '../components/ui';
 
 /** Opens the keypad for a new entry, and the edit form for one that exists or was found in a message. */
 export default function Add() {
@@ -46,7 +46,7 @@ function NewTx() {
   const saved = useRef(false);
   const grid = useRef<ComponentRef<typeof ScrollView>>(null);
 
-  const color = type === 'income' ? c.income : c.expense;
+  const color = type === 'income' ? INK.good : INK.text;
   const amount = evaluate(expr);
   const future = date > todayKey();
   const repeats = rep.freq !== 'once';
@@ -65,24 +65,15 @@ function NewTx() {
     router.back();
   };
 
-  const tool = { flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 42, paddingHorizontal: 13, borderRadius: 12, backgroundColor: c.raised } as const;
+  const tool = { flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 44, paddingHorizontal: 15, borderRadius: 22, backgroundColor: '#2C2C34' } as const;
   return (
     <Screen scroll={false} title={`Add ${type}`}>
       <KeyboardAvoidingView behavior={Platform.OS === 'web' ? undefined : 'padding'} style={{ flex: 1 }}>
-        {!store.settings.expensesOnly && <View style={[s.wide, { flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 14 }]}>
-          {(['income', 'expense'] as const).map((k) => {
-            const on = k === type;
-            const col = k === 'income' ? c.income : c.expense;
-            return (
-              <Press key={k} accessibilityState={{ selected: on }} onPress={() => { if (!on) { setType(k); setCategory(undefined); } }} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 42, paddingHorizontal: 18, borderRadius: 13, backgroundColor: on ? tint(col, 0.17) : c.raised }}>
-                {on && <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: col }} />}
-                <T w="s" color={on ? col : c.text}>{k === 'income' ? 'Income' : 'Expense'}</T>
-              </Press>
-            );
-          })}
+        {!store.settings.expensesOnly && <View style={[s.wide, { paddingHorizontal: 16, paddingTop: 6 }]}>
+          <Segments options={[['expense', 'Expense'], ['income', 'Income']] as const} value={type} onChange={(k) => { if (k !== type) { setType(k); setCategory(undefined); } }} />
         </View>}
         <View style={[s.wide, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 16, paddingRight: 8, paddingTop: 8 }]}>
-          <T w="m">Category</T>
+          <T v="title">Category</T>
           <IconButton icon="cog" label="Category settings" color={c.sub} onPress={() => router.push({ pathname: '/categories', params: { type } })} />
         </View>
         <ScrollView ref={grid} style={{ flex: 1 }} keyboardShouldPersistTaps="handled" contentContainerStyle={[s.wide, { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 8, paddingBottom: 20, rowGap: 14 }]}>
@@ -100,33 +91,35 @@ function NewTx() {
             );
           })}
           <Press scale={0.92} accessibilityLabel="Add category" onPress={() => router.push({ pathname: '/categories', params: { type, add: '1' } })} style={{ width: '25%', alignItems: 'center', gap: 7 }}>
-            <View style={{ width: 60, height: 60, borderRadius: 18, borderWidth: 1.5, borderColor: c.raised, alignItems: 'center', justifyContent: 'center' }}><Icon name="plus" size={26} /></View>
+            <View style={{ width: 60, height: 60, borderRadius: 18, borderWidth: 2, borderStyle: 'dashed', borderColor: c.faint, alignItems: 'center', justifyContent: 'center' }}><Icon name="plus" size={26} /></View>
             <T v="small">Add</T>
           </Press>
         </ScrollView>
+        <Ink.Provider value>
         {!categoryId ? (
-          <View style={{ backgroundColor: c.card, paddingVertical: 26, paddingBottom: bottom + 26 }}><T v="sub" style={{ textAlign: 'center' }}>Choose a category to enter the amount</T></View>
+          <View style={{ backgroundColor: INK.panel, borderTopLeftRadius: 36, borderTopRightRadius: 36, paddingVertical: 26, paddingBottom: bottom + 26 }}><T v="sub" style={{ textAlign: 'center' }}>Choose a category to enter the amount</T></View>
         ) : (
-          <Animated.View entering={moves() ? FadeInDown.duration(ms(260)).easing(Easing.out(Easing.cubic)) : undefined} layout={layout()} style={{ backgroundColor: c.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingBottom: typing ? 12 : bottom + 10 }}>
-            <View style={[s.wide, { paddingHorizontal: 14, paddingTop: 14, gap: 8 }]}>
+          <Animated.View entering={moves() ? FadeInDown.duration(ms(260)).easing(Easing.out(Easing.cubic)) : undefined} layout={layout()} style={{ backgroundColor: INK.panel, borderTopLeftRadius: 36, borderTopRightRadius: 36, paddingBottom: typing ? 12 : bottom + 10 }}>
+            <View style={[s.wide, { paddingHorizontal: 16, paddingTop: 18, gap: 8 }]}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Press onPress={() => setSheet('date')} accessibilityLabel={`Date, ${fmtSmart(date)}`} style={tool}><Icon name="calendar" size={18} color={c.text} /><T w="m" style={{ fontSize: 14 }}>{date === todayKey() ? 'Today' : relDay(date) === 'Yesterday' ? 'Yesterday' : fmtSmart(date)}</T></Press>
+                <Press onPress={() => setSheet('date')} accessibilityLabel={`Date, ${fmtSmart(date)}`} style={tool}><Icon name="calendar" size={18} color={INK.text} /><T w="m" color={INK.text} style={{ fontSize: 14 }}>{date === todayKey() ? 'Today' : relDay(date) === 'Yesterday' ? 'Yesterday' : fmtSmart(date)}</T></Press>
                 <Press onPress={() => setSheet('repeat')} accessibilityLabel={`Repeat, ${repeats ? describeFreq(rep) : 'off'}`} style={[tool, repeats && { backgroundColor: c.accent }]}>
-                  <Icon name="repeat" size={18} color={repeats ? c.onAccent : c.text} />
+                  <Icon name="repeat" size={18} color={repeats ? c.onAccent : INK.text} />
                   {repeats && <T w="m" color={c.onAccent} style={{ fontSize: 14 }}>{rep.interval > 1 ? describeFreq(rep) : { once: '', day: 'Daily', week: 'Weekly', month: 'Monthly', year: 'Yearly' }[rep.freq]}</T>}
                 </Press>
                 <View style={{ flex: 1 }}>
-                  <T numberOfLines={1} adjustsFontSizeToFit w="m" color={expr ? color : c.faint} style={{ fontSize: 32, textAlign: 'right' }} accessibilityLabel={`Amount ${money(amount)}`}>{money(amount)}</T>
+                  <T numberOfLines={1} adjustsFontSizeToFit w="b" color={expr ? color : '#62626C'} style={{ fontSize: 38, letterSpacing: -1, textAlign: 'right' }} accessibilityLabel={`Amount ${money(amount)}`}>{money(amount)}</T>
                   {/\d[+-]/.test(expr) && <T v="small" style={{ textAlign: 'right' }}>{expr.replace(/[+-]/g, ' $& ')}</T>}
                 </View>
               </View>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <TextInput value={note} onChangeText={setNote} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)} placeholder="Add a note (optional)" accessibilityLabel="Note" placeholderTextColor={c.sub} returnKeyType="done" maxLength={200} style={{ flex: 1, minHeight: 46, fontSize: 16, fontFamily: font.r, color: c.text, paddingHorizontal: 4, borderTopWidth: 1, borderColor: c.line }} />
+                <TextInput value={note} onChangeText={setNote} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)} placeholder="Add a note (optional)" accessibilityLabel="Note" placeholderTextColor={INK.sub} returnKeyType="done" maxLength={200} style={{ flex: 1, minHeight: 46, fontSize: 16, fontFamily: font.r, color: INK.text, paddingHorizontal: 4, borderTopWidth: 1, borderColor: '#34343D' }} />
               </View>
               {(Platform.OS === 'web' || !typing) && <Keypad expr={expr} onChange={setExpr} onOk={save} disabled={amount <= 0} />}
             </View>
           </Animated.View>
         )}
+        </Ink.Provider>
       </KeyboardAvoidingView>
       <DateSheet open={sheet === 'date'} onClose={() => setSheet(null)} value={date} onPick={setDate} />
       <Sheet open={sheet === 'repeat'} onClose={() => setSheet(null)} title="Repeat">

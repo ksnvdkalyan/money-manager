@@ -3,6 +3,7 @@ appId: com.kalyan.moneymanager
 ---
 - launchApp
 - tapOn: 'Settings'
+- scrollUntilVisible: { element: 'Widgets', direction: DOWN, centerElement: true }
 - tapOn: 'Widgets'
 - assertVisible: 'This month'
 - takeScreenshot: android-10-widgets

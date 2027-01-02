@@ -4,6 +4,7 @@ import { WIDGETS, type CalendarProps, type ExpenseProps, type MonthProps, type P
 import { useStore } from '../store';
 import { toast } from '../components/feedback';
 import { useColors } from '../components/theme';
+import { Ticket } from '../components/ticket';
 import { Button, Card, Icon, Screen, Section, T } from '../components/ui';
 import { pin } from '../widgets';
 import { currentWidgets, syncWidgets } from '../widgets/sync';
@@ -93,11 +94,11 @@ export default function Widgets() {
   };
   return (
     <Screen title="Widgets">
-      <T v="sub" style={{ lineHeight: 20, paddingHorizontal: 4 }}>See your spending without opening the app.</T>
+      <Ticket art="widgets" label="On your home screen" text="See your spending without opening the app." />
       {WIDGETS.map((w) => (
         <Section key={w.id} title={w.title}>
           <Card style={{ padding: 16, gap: 14 }}>
-            <View style={{ alignSelf: 'center', width: '100%', maxWidth: 330, backgroundColor: d[w.key][mode].bg, borderRadius: 22, padding: 16, borderWidth: 1, borderColor: c.line }}>
+            <View style={{ alignSelf: 'center', width: '100%', maxWidth: 330, backgroundColor: d[w.key][mode].bg, borderRadius: 28, padding: 18, borderWidth: c.dark ? 1 : 0, borderColor: c.line }}>
               {w.key === 'month' ? <Month p={d.month} c={d.month[mode]} /> : w.key === 'week' ? <Week p={d.week} c={d.week[mode]} /> : w.key === 'expense' ? <Expense p={d.expense} c={d.expense[mode]} /> : w.key === 'calendar' ? <Calendar p={d.calendar} c={d.calendar[mode]} /> : <Upcoming p={d.upcoming} c={d.upcoming[mode]} />}
             </View>
             <T v="sub" style={{ textAlign: 'center' }}>{w.text}</T>
@@ -105,7 +106,7 @@ export default function Widgets() {
           </Card>
         </Section>
       ))}
-      <T v="sub" style={{ lineHeight: 20, paddingHorizontal: 4 }}>{Platform.OS === 'web' ? 'Widgets work in the phone app.' : STEPS} Widgets follow your theme and button color, and hide amounts when you do. They fill whatever size you drag them to, and update when you use the app.</T>
+      <T v="sub" style={{ lineHeight: 20, paddingHorizontal: 4 }}>{Platform.OS === 'web' ? 'Widgets work in the phone app.' : STEPS} Widgets use your button color, and hide amounts when you do. They fill whatever size you drag them to, and update when you use the app.</T>
     </Screen>
   );
 }

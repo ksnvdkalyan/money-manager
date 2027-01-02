@@ -54,12 +54,14 @@ appId: com.kalyan.moneymanager
 - assertVisible: 'Still to pay.*'
 - takeScreenshot: android-23-payments
 - back
+- scrollUntilVisible: { element: 'Button color.*', direction: DOWN, centerElement: true }
 - tapOn: 'Button color.*'
 - tapOn: 'Green'
 - takeScreenshot: android-9-color
 - tapOn: 'Done'
 - assertVisible: '.*Green.*'
 # Swiping a transaction, which is off until turned on
+- scrollUntilVisible: { element: 'General settings.*', direction: DOWN, centerElement: true }
 - tapOn: 'General settings.*'
 - scrollUntilVisible: { element: 'Swipe to edit or delete', direction: DOWN, centerElement: true }
 - tapOn: { text: 'Swipe to edit or delete', index: -1 }

@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { addDays, fmtFull, todayKey } from '../lib/dates';
-import { nextOccurrence } from '../lib/recurrence';
+import { describeFreq, nextOccurrence } from '../lib/recurrence';
 import type { TxType } from '../lib/types';
 import { useStore } from '../store';
 import { toast } from '../components/feedback';
@@ -10,12 +10,13 @@ import { tick } from '../components/haptics';
 import { RepeatFields, type Rep } from '../components/Repeat';
 import { AmountSheet, ConfirmSheet, DateSheet, PickSheet } from '../components/Sheet';
 import { PlanIcon } from '../components/PlanIcon';
-import { Button, Card, Chip, Divider, Field, IconButton, Press, Row, Screen, Section, T, useCategory, useMoney } from '../components/ui';
+import { Button, Card, Divider, Field, IconButton, Row, Screen, Section, Segments, T, useCategory } from '../components/ui';
 import { useColors } from '../components/theme';
+import { Ticket } from '../components/ticket';
+import { PlanMark } from '../components/tx';
 
 export default function PlanEdit() {
   const c = useColors();
-  const money = useMoney();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const store = useStore();
   const [old] = useState(() => store.plans.find((p) => p.id === id));
@@ -46,20 +47,15 @@ export default function PlanEdit() {
   return (
     <Screen title={old ? 'Edit planned payment' : 'Add a planned payment'} right={old && <IconButton icon="trash-can-outline" label="Delete plan" color={c.danger} onPress={() => setSheet('delete')} />}
       footer={<Button title={old ? 'Save changes' : 'Add payment'} disabled={amount <= 0} onPress={save} />}>
-      <View style={{ alignItems: 'center', gap: 10 }}>
-        <PlanIcon note={note} categoryId={categoryId} image={image} onChange={setImage} />
-        <Press onPress={() => setSheet('amount')} accessibilityLabel={`Amount ${money(amount)}, change`} style={{ alignItems: 'center', paddingHorizontal: 20 }}>
-          <T v="hero" color={amount ? undefined : c.faint}>{money(amount)}</T>
-          <T v="sub" color={c.accentText} w="m">{amount ? 'Change amount' : 'Enter the amount'}</T>
-        </Press>
-      </View>
-      {!store.settings.expensesOnly && <View style={{ flexDirection: 'row', gap: 8, justifyContent: 'center' }}>
-        {(['expense', 'income'] as const).map((k) => <Chip key={k} label={k === 'expense' ? 'Expense' : 'Income'} on={type === k} onPress={() => { if (k !== type) { setType(k); setCategory(k === 'expense' ? 'subs' : 'salary'); } }} />)}
-      </View>}
+      <Ticket onPress={() => setSheet('amount')} color={cat?.color} label={note.trim() || (type === 'income' ? 'Regular income' : 'Regular payment')} value={amount} sub={amount ? 'Tap to change the amount' : 'Tap to enter the amount'}
+        art={<View style={{ paddingBottom: 30, paddingRight: 6 }}><PlanMark note={note} categoryId={categoryId} image={image} size={88} /></View>} facts={[['repeat', 'Repeats', describeFreq(rep)], ['calendar', 'Next', fmtFull(start)]]} />
+      {!store.settings.expensesOnly && <Segments options={[['expense', 'Expense'], ['income', 'Income']] as const} value={type} onChange={(k) => { if (k !== type) { setType(k); setCategory(k === 'expense' ? 'subs' : 'salary'); } }} />}
       <Field label="Name" value={note} onChangeText={setNote} placeholder="Netflix, rent, car loan" maxLength={60} />
       <Card>
+        <PlanIcon row note={note} categoryId={categoryId} image={image} onChange={setImage} />
+        <Divider inset={70} />
         <Row icon={cat?.icon} iconColor={cat?.color} title="Category" value={cat?.name ?? 'Other'} onPress={() => setSheet('cat')} />
-        <Divider inset={60} />
+        <Divider inset={70} />
         <Row icon="calendar" title={old ? 'Next payment' : 'First payment'} value={fmtFull(start)} onPress={() => setSheet('date')} />
       </Card>
       {start < todayKey() && <T v="sub" style={{ lineHeight: 20, marginTop: -12, paddingHorizontal: 4 }}>{rep.auto ? 'Payments since this date will be recorded for you.' : 'Payments since this date will show as overdue until you mark them.'}</T>}

@@ -10,7 +10,7 @@ import { ignore } from '../components/EditTx';
 import { toast } from '../components/feedback';
 import { fadeOut, layout } from '../components/motion';
 import { useColors } from '../components/theme';
-import { Button, Card, Empty, Icon, Press, s, Screen, T, Tile, useCategory, useMoney } from '../components/ui';
+import { Badge, Button, Card, Empty, Icon, Press, s, Screen, T, useCategory, useMoney } from '../components/ui';
 
 function Item({ p }: { p: Pending }) {
   const c = useColors();
@@ -21,11 +21,11 @@ function Item({ p }: { p: Pending }) {
   const edit = () => router.push({ pathname: '/add', params: { message: p.id } });
   return (
     <Animated.View layout={layout()} exiting={fadeOut()}>
-      <Card style={{ padding: 14, gap: 12 }}>
+      <Card style={{ padding: 16, gap: 12 }}>
         <Press scale={0.985} onPress={edit} accessibilityLabel={`Edit ${p.note || cat?.name}, ${money(p.amount)}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <Tile cat={cat} size={46} />
+          <Badge icon={cat?.icon ?? 'tag-outline'} color={cat?.color ?? c.accent} size={48} />
           <View style={{ flex: 1, gap: 2 }}>
-            <T w="s" numberOfLines={1}>{p.note || cat?.name || 'Other'}</T>
+            <T w="b" numberOfLines={1}>{p.note || cat?.name || 'Other'}</T>
             <T v="sub" numberOfLines={1}>{[cat?.name, fmtSmart(p.date), p.sender].filter(Boolean).join(' · ')}</T>
           </View>
           <T w="s" color={inc ? c.income : c.expense}>{p.currency && p.warn === 'currency' ? `${p.currency} ${p.amount}` : money(inc ? p.amount : -p.amount, 'always')}</T>
@@ -36,7 +36,7 @@ function Item({ p }: { p: Pending }) {
             <T v="sub" style={{ flex: 1, fontSize: 13 }}>{p.warn === 'duplicate' ? 'You may already have this one. Check before adding it.' : `This amount is in ${p.currency}. Edit it to enter what you paid in your currency.`}</T>
           </View>
         )}
-        <Press scale={0.99} onPress={() => setFull(!full)} accessibilityLabel="Message text" style={{ backgroundColor: c.raised, borderRadius: 12, padding: 11 }}><T v="sub" numberOfLines={full ? undefined : 2} style={{ fontSize: 13, lineHeight: 18 }}>{p.body}</T></Press>
+        <Press scale={0.99} onPress={() => setFull(!full)} accessibilityLabel="Message text" style={{ backgroundColor: c.raised, borderRadius: 18, padding: 13 }}><T v="sub" numberOfLines={full ? undefined : 2} style={{ fontSize: 13, lineHeight: 18 }}>{p.body}</T></Press>
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <Button title="Ignore" kind="plain" onPress={() => ignore(p)} style={{ flex: 1, minHeight: 44, paddingHorizontal: 8 }} />
           <Button title="Edit" kind="plain" onPress={edit} style={{ flex: 1, minHeight: 44, paddingHorizontal: 8 }} />

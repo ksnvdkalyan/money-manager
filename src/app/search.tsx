@@ -49,14 +49,14 @@ export default function Search() {
 
   return (
     <View style={{ flex: 1 }}>
-      <View style={{ backgroundColor: c.card, paddingTop: top + 8, paddingBottom: 12 }}>
+      <View style={{ paddingTop: top + 10, paddingBottom: 10 }}>
         <View style={[s.wide, { gap: 12 }]}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', marginHorizontal: 12, borderRadius: 24, backgroundColor: c.raised, paddingHorizontal: 4 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginHorizontal: 16, borderRadius: 30, backgroundColor: c.card, paddingHorizontal: 4 }}>
             <IconButton icon="arrow-left" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
-            <TextInput autoFocus value={text} onChangeText={setText} placeholder="Note, category or amount" accessibilityLabel="Search" placeholderTextColor={c.sub} returnKeyType="search" style={{ flex: 1, minHeight: 48, fontSize: 16, fontFamily: font.r, color: c.text }} />
+            <TextInput autoFocus value={text} onChangeText={setText} placeholder="Note, category or amount" accessibilityLabel="Search" placeholderTextColor={c.sub} returnKeyType="search" style={{ flex: 1, minHeight: 58, fontSize: 17, fontFamily: font.r, color: c.text }} />
             {!!text && <IconButton icon="close" label="Clear" color={c.sub} onPress={() => setText('')} />}
           </View>
-          <View style={[s.wrap, { paddingHorizontal: 14 }]}>
+          <View style={[s.wrap, { paddingHorizontal: 16 }]}>
             <Chip icon="menu-down" on={!!cat} label={cats.find((x) => x.id === cat)?.name ?? 'Category'} onPress={() => setSheet('cat')} />
             <Chip icon="menu-down" on={amt > 0} label={amt ? AMOUNTS[amt][0] : 'Amount'} onPress={() => setSheet('amt')} />
             <Chip icon="menu-down" on={when !== 'all'} label={WHENS[when]} onPress={() => setSheet('when')} />
@@ -67,9 +67,9 @@ export default function Search() {
         data={found} keyExtractor={(t) => t.id} renderItem={({ item }) => <TxRow t={item} showDate />} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag"
         contentContainerStyle={[s.wide, { paddingBottom: bottom + 24 }]}
         ListHeaderComponent={found.length ? (
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 14 }}>
-            <T v="sub">{found.length} {found.length === 1 ? 'transaction' : 'transactions'}</T>
-            <T v="sub" w="s">{money(sum.balance)}</T>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 12 }}>
+            <T v="title">{found.length} {found.length === 1 ? 'transaction' : 'transactions'}</T>
+            <T v="title">{money(sum.balance)}</T>
           </View>) : undefined}
         ListEmptyComponent={active ? <Empty icon="magnify-close" title="No matches" text="Try fewer letters, or clear a filter." /> : <Empty icon="magnify" title="Find any transaction" text="Type a word from a note, a category or an amount." />}
       />

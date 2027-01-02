@@ -39,5 +39,5 @@ export function Toast() {
   );
 }
 const s = StyleSheet.create({
-  toast: { position: 'absolute', left: 16, right: 16, maxWidth: 560, alignSelf: 'center', borderRadius: 14, paddingHorizontal: 18, paddingVertical: 14, flexDirection: 'row', gap: 16, alignItems: 'center' },
+  toast: { position: 'absolute', left: 16, right: 16, maxWidth: 560, alignSelf: 'center', borderRadius: 26, paddingHorizontal: 20, paddingVertical: 14, flexDirection: 'row', gap: 16, alignItems: 'center' },
 });

@@ -29,7 +29,7 @@ const MonthWidget = (p: Partial<MonthProps>, env: Env) => {
   // With little height, the month name makes way for the numbers.
   const named = h >= (small * 2 + big) * 1.34 + (p.limit ? bar + 5 : 0);
   return (
-    <Box modifiers={[fillMaxSize(), background(c.bg), cornerRadius(22), paddingAll(pad), openURL('moneymanager:///')]}>
+    <Box modifiers={[fillMaxSize(), background(c.bg), cornerRadius(28), paddingAll(pad), openURL('moneymanager:///')]}>
       <Column modifiers={[fillMaxSize()]} verticalAlignment="top">
         {named ? <Text color={c.sub} maxLines={1} style={{ fontSize: sp(small) }}>{p.title}</Text> : null}
         <Text color={c.text} maxLines={1} style={{ fontSize: sp(big), fontWeight: 'bold' }}>{spent}</Text>
@@ -80,7 +80,7 @@ const WeekWidget = (p: Partial<WeekProps>, env: Env) => {
   const wide = Math.round(Math.min(44, col * 0.58));
   const most = Math.max(10, h - head - small * 1.34 - 14);
   return (
-    <Box modifiers={[fillMaxSize(), background(c.bg), cornerRadius(22), paddingAll(pad), openURL('moneymanager:///reports')]}>
+    <Box modifiers={[fillMaxSize(), background(c.bg), cornerRadius(28), paddingAll(pad), openURL('moneymanager:///reports')]}>
       <Column modifiers={[fillMaxSize()]} verticalAlignment="top">
         {dated ? <Text color={c.sub} maxLines={1} style={{ fontSize: sp(small) }}>{p.title}</Text> : null}
         {low ? null : <Text color={c.text} maxLines={1} style={{ fontSize: sp(big), fontWeight: 'bold' }}>{total}</Text>}
@@ -124,7 +124,7 @@ const UpcomingWidget = (p: Partial<UpcomingProps>, env: Env) => {
   const line = Math.min(76, (h - head) / Math.max(1, items.length));
   const name = Math.min(20, line * 0.35);
   return (
-    <Box modifiers={[fillMaxSize(), background(c.bg), cornerRadius(22), paddingAll(pad), openURL('moneymanager:///calendar')]}>
+    <Box modifiers={[fillMaxSize(), background(c.bg), cornerRadius(28), paddingAll(pad), openURL('moneymanager:///calendar')]}>
       <Column modifiers={[fillMaxSize()]} verticalAlignment="top">
         <Text color={c.accentText} maxLines={1} style={{ fontSize: sp(title), fontWeight: 'bold' }}>{p.title}</Text>
         {showTotal ? <Text color={c.sub} maxLines={1} style={{ fontSize: sp(small) }}>{p.total}</Text> : null}
@@ -165,7 +165,7 @@ const ExpenseWidget = (p: Partial<ExpenseProps>, env: Env) => {
   const bar = line >= 30 ? 5 : 3;
   const money = Math.ceil(Math.max(0, ...items.map((x) => x.amount.length)) * name * 0.62) + 4;
   return (
-    <Box modifiers={[fillMaxSize(), background(c.bg), cornerRadius(22), paddingAll(pad), openURL('moneymanager:///reports')]}>
+    <Box modifiers={[fillMaxSize(), background(c.bg), cornerRadius(28), paddingAll(pad), openURL('moneymanager:///reports')]}>
       <Column modifiers={[fillMaxSize()]} verticalAlignment="top">
         <Column modifiers={[width(w - button - 8), height(head)]}>
           <Text color={c.sub} maxLines={1} style={{ fontSize: sp(small) }}>{p.title}</Text>
@@ -224,7 +224,7 @@ const CalendarWidget = (p: Partial<CalendarProps>, env: Env) => {
   const dot = Math.max(3, Math.min(6, row * 0.13));
   const spot = Math.min(col, num * 1.34 + 4);
   return (
-    <Box modifiers={[fillMaxSize(), background(c.bg), cornerRadius(22), paddingAll(pad), openURL('moneymanager:///calendar')]}>
+    <Box modifiers={[fillMaxSize(), background(c.bg), cornerRadius(28), paddingAll(pad), openURL('moneymanager:///calendar')]}>
       <Column modifiers={[fillMaxSize()]} verticalAlignment="top" horizontalAlignment="center">
         <Row modifiers={[width(col * 7)]} verticalAlignment="center">
           <Column modifiers={[width(w < 175 ? col * 7 : Math.round(col * 4))]}><Text color={c.text} maxLines={1} style={{ fontSize: sp(title), fontWeight: 'bold' }}>{p.title}</Text></Column>

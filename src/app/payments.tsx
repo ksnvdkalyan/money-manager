@@ -6,8 +6,9 @@ import { round2, sum } from '../lib/money';
 import { describeFreq, nextOccurrence, paymentsBetween, planHistory } from '../lib/recurrence';
 import { monthStatus } from '../lib/reports';
 import { usePlans, useSettings, useStore, useTx } from '../store';
-import { Blocks, Hero, useSoft } from '../components/progress';
+import { Blocks } from '../components/progress';
 import { useColors } from '../components/theme';
+import { Ticket } from '../components/ticket';
 import { PlanMark } from '../components/tx';
 import { Button, Card, Divider, Empty, Icon, IconButton, Press, Screen, Section, T, useCategory, useMoney } from '../components/ui';
 
@@ -19,7 +20,6 @@ export default function Payments() {
   const plans = usePlans();
   const txs = useTx();
   const budgets = useStore((x) => x.budgets);
-  const soft = useSoft(c.accent);
   const today = todayKey();
   const x = useMemo(() => {
     const m = monthStatus(txs, budgets, st, ymOf(today, st.monthStart));
@@ -52,27 +52,10 @@ export default function Payments() {
   return (
     <Screen title="Planned payments" right={plans.length ? <IconButton icon="plus" label="Add a planned payment" onPress={add} /> : undefined}>
       {plans.length > 0 && (
-        <Hero color={c.accent}>
-          <View style={{ gap: 2 }}>
-            <T v="sub" w="m" color={soft.sub}>Still to pay in {x.m.period.label}</T>
-            <T v="hero" numberOfLines={1} adjustsFontSizeToFit>{money(x.left)}</T>
-          </View>
-          {n > 0 && (
-            <>
-              <Blocks value={x.paid.length / n} count={Math.min(12, n)} color={soft.strong} track={soft.raised} />
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T w="s">{x.paid.length} of {n} paid</T><T v="sub" color={soft.sub}>{money(sum(x.paid.map((t) => t.amount)))} so far</T></View>
-            </>
-          )}
-          {!st.expensesOnly && (
-            <>
-              <View style={{ height: 1, backgroundColor: soft.line }} />
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
-                <View style={{ flex: 1, gap: 2 }}><T v="sub" color={soft.sub} style={{ fontSize: 13 }}>Expected at month end</T><T w="b" color={x.end < 0 ? c.danger : undefined}>{money(x.end)}</T></View>
-                <View style={{ flex: 1, gap: 2 }}><T v="sub" color={soft.sub} style={{ fontSize: 13 }}>Still to come in</T><T w="b">{money(x.inc)}</T></View>
-              </View>
-            </>
-          )}
-        </Hero>
+        <Ticket art="payments" label={`Still to pay in ${x.m.period.label}`} value={x.left} sub={n > 0 ? `${x.paid.length} of ${n} paid` : undefined}
+          facts={[['check-circle', 'Paid', sum(x.paid.map((t) => t.amount))], !st.expensesOnly && ['arrow-bottom-left', 'To come in', x.inc], !st.expensesOnly && ['calendar-end', 'Month end', x.end]]}>
+          {n > 0 && <Blocks value={x.paid.length / n} count={Math.min(12, n)} color={c.accent} />}
+        </Ticket>
       )}
       {list('Payments', x.rows.filter((r) => r.next && r.p.type === 'expense'))}
       {list('Income', x.rows.filter((r) => r.next && r.p.type === 'income'))}

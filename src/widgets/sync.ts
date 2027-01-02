@@ -6,8 +6,8 @@ import { update } from '.';
 
 export const currentWidgets = () => {
   const s = useStore.getState();
-  const { theme, accent } = s.settings;
-  const look: Look = { light: palette(theme === 'dark', accent), dark: palette(theme !== 'light', accent) };
+  const { accent } = s.settings;
+  const look: Look = { light: palette(accent), dark: palette(accent) };
   return widgetData(s, look, todayKey());
 };
 

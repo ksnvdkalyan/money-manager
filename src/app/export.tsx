@@ -7,6 +7,7 @@ import { attempt, shareTransactions, type Format } from '../lib/share';
 import type { Period } from '../lib/types';
 import { useSettings, useStore, useTx } from '../store';
 import { RangeSheet } from '../components/RangeSheet';
+import { Ticket } from '../components/ticket';
 import { View } from 'react-native';
 import { Button, Card, Chip, Divider, Row, s, Screen, Section, T } from '../components/ui';
 
@@ -24,6 +25,7 @@ export default function Export() {
   const n = (period ? within(txs, period) : txs).length;
   return (
     <Screen title="Export">
+      <Ticket art="export" label="Take your data with you" text="Pick what to include, then a format." facts={[['format-list-bulleted', 'Entries', String(n)], ['calendar', 'Period', { all: 'Everything', month: 'This month', year: 'This year', custom: range.label }[which]]]} />
       <Section title="Transactions to include">
         <View style={s.wrap}>
           <Chip label="Everything" on={which === 'all'} onPress={() => setWhich('all')} />
@@ -31,10 +33,10 @@ export default function Export() {
           <Chip label="This year" on={which === 'year'} onPress={() => setWhich('year')} />
           <Chip label={which === 'custom' ? range.label : 'Custom'} on={which === 'custom'} onPress={() => setPick(true)} />
         </View>
-        <T v="sub" style={{ paddingHorizontal: 4 }}>{n} {n === 1 ? 'transaction' : 'transactions'}{expensesOnly ? '. Income is left out, because you track only expenses.' : ''}</T>
+        {expensesOnly && <T v="sub" style={{ paddingHorizontal: 4 }}>Income is left out, because you track only expenses.</T>}
       </Section>
       <Section title="Format">
-        <Card>{FORMATS.map(([f, title, sub, icon], i) => <View key={f}>{i > 0 && <Divider inset={60} />}<Row icon={icon} title={title} sub={sub} onPress={() => void shareTransactions(f, period)} /></View>)}</Card>
+        <Card>{FORMATS.map(([f, title, sub, icon], i) => <View key={f}>{i > 0 && <Divider inset={70} />}<Row icon={icon} title={title} sub={sub} onPress={() => void shareTransactions(f, period)} /></View>)}</Card>
       </Section>
       <Section title="Full copy">
         <T v="sub" style={{ lineHeight: 20, paddingHorizontal: 4 }}>Includes categories, plans, goals, budgets and settings. Use Import to restore it.</T>

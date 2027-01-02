@@ -55,7 +55,7 @@ export default function Senders() {
               renderItem={({ item: x }) => {
                 const on = picked.has(x.key);
                 return (
-                  <Press scale={0.985} accessibilityRole="checkbox" accessibilityLabel={`${x.key}, ${x.payments} payments`} accessibilityState={{ checked: on }} onPress={() => flip(x.key)} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: 18, backgroundColor: c.card }}>
+                  <Press scale={0.985} accessibilityRole="checkbox" accessibilityLabel={`${x.key}, ${x.payments} payments`} accessibilityState={{ checked: on }} onPress={() => flip(x.key)} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 26, backgroundColor: c.card }}>
                     <Icon name={on ? 'checkbox-marked-circle' : 'checkbox-blank-circle-outline'} size={26} color={on ? c.accentText : c.sub} />
                     <View style={{ flex: 1, gap: 3 }}>
                       <View style={{ flexDirection: 'row', gap: 8, alignItems: 'baseline' }}>

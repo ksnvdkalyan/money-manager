@@ -10,7 +10,7 @@ import type { Category } from '../lib/types';
 import { useSettings, useStore } from '../store';
 import { tick } from './haptics';
 import { moves, ms } from './speed';
-import { font, tint, useColors } from './theme';
+import { font, INK, pop, tint, useColors } from './theme';
 
 export const WIDTH = 640;
 
@@ -19,7 +19,7 @@ export function T({ v = 'body', w, color, style, ...p }: TextProps & { v?: Varia
   const c = useColors();
   const base = {
     body: { fontSize: 16, color: c.text, fontFamily: font.r }, sub: { fontSize: 14, color: c.sub, fontFamily: font.r }, small: { fontSize: 12, color: c.sub, fontFamily: font.r },
-    title: { fontSize: 17, color: c.text, fontFamily: font.s }, hero: { fontSize: 38, color: c.text, fontFamily: font.b, letterSpacing: -0.8 }, label: { fontSize: 13, color: c.sub, fontFamily: font.s },
+    title: { fontSize: 18, color: c.text, fontFamily: font.b, letterSpacing: -0.3 }, hero: { fontSize: 38, color: c.text, fontFamily: font.b, letterSpacing: -0.8 }, label: { fontSize: 13, color: c.sub, fontFamily: font.s },
   }[v];
   return <Text maxFontSizeMultiplier={1.4} {...p} style={[base, w && { fontFamily: font[w] }, color ? { color } : null, style]} />;
 }
@@ -58,7 +58,7 @@ export function Button({ title, onPress, kind = 'primary', disabled, icon, style
   return (
     <Press onPress={onPress} disabled={disabled} style={[s.btn, { backgroundColor: bg }, style]}>
       {icon && <Icon name={icon} size={20} color={fg} />}
-      <T w="s" color={fg}>{title}</T>
+      <T w="b" color={fg}>{title}</T>
     </Press>
   );
 }
@@ -80,9 +80,9 @@ export function Card({ children, style }: { children: ReactNode; style?: StylePr
 
 export function Section({ title, children, right }: { title: string; children: ReactNode; right?: ReactNode }) {
   return (
-    <View style={{ gap: 10 }}>
-      <View style={[s.row, { justifyContent: 'space-between', paddingHorizontal: 4, minHeight: 20 }]}>
-        <T v="label" accessibilityRole="header">{title}</T>
+    <View style={{ gap: 12 }}>
+      <View style={[s.row, { justifyContent: 'space-between', paddingHorizontal: 6, minHeight: 24 }]}>
+        <T v="title" accessibilityRole="header">{title}</T>
         {right}
       </View>
       {children}
@@ -95,13 +95,35 @@ export const Divider = ({ inset = 0 }: { inset?: number }) => {
   return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: c.line, marginLeft: inset }} />;
 };
 
+/** A bright tile with a black icon. Each icon always gets the same color. */
+export function Badge({ icon, color, size = 40 }: { icon: string; color?: string; size?: number }) {
+  return <View style={{ width: size, height: size, borderRadius: size * 0.34, alignItems: 'center', justifyContent: 'center', backgroundColor: color ?? pop(icon) }}><Icon name={icon} size={size * 0.54} color={INK.panel} /></View>;
+}
+
+/** A choice between a few things, as one pill with the chosen part filled. */
+export function Segments<V extends string>({ options, value, onChange, tabs }: { options: readonly (readonly [V, string])[]; value: V; onChange: (v: V) => void; tabs?: boolean }) {
+  const c = useColors();
+  return (
+    <View accessibilityRole={tabs ? 'tablist' : 'radiogroup'} style={{ flexDirection: 'row', padding: 5, borderRadius: 26, backgroundColor: c.dark ? c.raised : c.card }}>
+      {options.map(([k, label]) => {
+        const on = k === value;
+        return (
+          <Press key={k} scale={0.95} accessibilityRole={tabs ? 'tab' : 'button'} accessibilityState={{ selected: on }} onPress={() => onChange(k)} style={{ flex: 1, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.text : 'transparent' }}>
+            <T w={on ? 'b' : 'm'} numberOfLines={1} maxFontSizeMultiplier={1.15} color={on ? c.bg : c.sub} style={{ fontSize: 14.5 }}>{label}</T>
+          </Press>
+        );
+      })}
+    </View>
+  );
+}
+
 export function Row({ icon, iconColor, title, sub, value, onPress, danger, right, left }: { icon?: string; iconColor?: string; title: string; sub?: string; value?: string; onPress?: () => void; danger?: boolean; right?: ReactNode; left?: ReactNode }) {
   const c = useColors();
   const inner = (
     <>
-      {left ?? (icon && <View style={{ width: 28 }}><Icon name={icon} size={24} color={danger ? c.danger : (iconColor ?? c.accentText)} /></View>)}
+      {left ?? (icon && <Badge icon={icon} color={danger ? c.danger : iconColor} />)}
       <View style={{ flex: 1, gap: 2 }}>
-        <T color={danger ? c.danger : undefined}>{title}</T>
+        <T w="m" color={danger ? c.danger : undefined}>{title}</T>
         {sub ? <T v="sub" style={{ fontSize: 13 }}>{sub}</T> : null}
       </View>
       {value ? <T v="sub" numberOfLines={1} style={{ maxWidth: '45%' }}>{value}</T> : null}
@@ -188,11 +210,11 @@ export function Screen({ title, children, right, scroll = true, footer }: { titl
   const { top, bottom } = useSafeAreaInsets();
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <View style={{ paddingTop: top, backgroundColor: c.card }}>
+      <View style={{ paddingTop: top }}>
         <View style={[s.header, s.wide]}>
-          <IconButton icon="arrow-left" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
-          <T v="title" style={{ flex: 1, fontSize: 18 }} numberOfLines={1} accessibilityRole="header">{title}</T>
-          {right}
+          <View style={[s.round, { backgroundColor: c.card }]}><IconButton icon="arrow-left" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} /></View>
+          <T v="title" style={{ flex: 1, fontSize: 21 }} numberOfLines={1} accessibilityRole="header">{title}</T>
+          {right ? <View style={[s.round, { backgroundColor: c.card }]}>{right}</View> : null}
         </View>
       </View>
       {scroll ? <ScrollView keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets contentContainerStyle={[s.content, s.wide, { paddingBottom: bottom + 32 }]}>{children}</ScrollView> : children}
@@ -204,8 +226,8 @@ export function Screen({ title, children, right, scroll = true, footer }: { titl
 export function Empty({ icon, title, text, children }: { icon: string; title: string; text: string; children?: ReactNode }) {
   return (
     <View style={{ alignItems: 'center', paddingVertical: 44, paddingHorizontal: 28, gap: 6 }}>
-      <Icon name={icon} size={34} />
-      <T w="s" style={{ marginTop: 6, textAlign: 'center' }}>{title}</T>
+      <View style={{ transform: [{ rotate: '-8deg' }], marginBottom: 8 }}><Badge icon={icon} size={72} /></View>
+      <T v="title" style={{ marginTop: 6, textAlign: 'center' }}>{title}</T>
       <T v="sub" style={{ textAlign: 'center', lineHeight: 20 }}>{text}</T>
       {children}
     </View>
@@ -240,14 +262,15 @@ export const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   wide: { width: '100%', maxWidth: WIDTH, alignSelf: 'center' },
   iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  btn: { flexDirection: 'row', gap: 8, minHeight: 52, borderRadius: 18, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
-  chip: { flexDirection: 'row', gap: 4, minHeight: 40, paddingHorizontal: 15, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  card: { borderRadius: 22, overflow: 'hidden' },
-  listRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 18, paddingVertical: 12, minHeight: 60 },
+  btn: { flexDirection: 'row', gap: 8, minHeight: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
+  chip: { flexDirection: 'row', gap: 4, minHeight: 42, paddingHorizontal: 17, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
+  card: { borderRadius: 28, overflow: 'hidden' },
+  listRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 12, minHeight: 66 },
   track: { width: 52, height: 30, borderRadius: 15, padding: 4 },
   knob: { width: 22, height: 22, borderRadius: 11 },
-  input: { borderRadius: 14, paddingHorizontal: 16, minHeight: 50, fontSize: 16, fontFamily: font.r },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 60, paddingHorizontal: 8 },
+  round: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  input: { borderRadius: 20, paddingHorizontal: 18, minHeight: 54, fontSize: 16, fontFamily: font.r },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12, height: 64, paddingHorizontal: 16 },
   content: { padding: 16, gap: 24 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', margin: -3 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

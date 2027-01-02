@@ -5,10 +5,11 @@ import { fmtFull, fmtSmart, MONTHS } from '../lib/dates';
 import { goalStatus } from '../lib/goals';
 import { useStore } from '../store';
 import { toast } from '../components/feedback';
-import { Blocks, done, Facts, Hero, useSoft } from '../components/progress';
+import { Blocks, done, Facts } from '../components/progress';
 import { AmountSheet } from '../components/Sheet';
 import { useColors } from '../components/theme';
-import { Button, Card, Divider, Empty, Icon, IconButton, Screen, Section, T, Tile, useMoney } from '../components/ui';
+import { Glyph, Ticket } from '../components/ticket';
+import { Button, Card, Divider, Empty, Icon, IconButton, Screen, Section, T, useMoney } from '../components/ui';
 import { PacePill } from './goals';
 
 /** One goal: how much is saved, each month so far, and every amount put in. */
@@ -18,7 +19,6 @@ export default function GoalView() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const g = useStore((x) => x.goals.find((y) => y.id === id));
   const addToGoal = useStore((x) => x.addToGoal);
-  const soft = useSoft(g?.color ?? c.accent);
   const [move, setMove] = useState<1 | -1 | null>(null);
   const [all, setAll] = useState(false);
   if (!g) return <Screen title="Goal"><Empty icon="target" title="This goal was deleted" text="Go back to see your other goals." /></Screen>;
@@ -32,18 +32,10 @@ export default function GoalView() {
           <Button title="Add money" icon="plus" style={{ flex: 2 }} onPress={() => setMove(1)} />
         </View>
       )}>
-      <Hero color={g.color}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <View style={{ flex: 1, gap: 3 }}>
-            <T v="title" numberOfLines={2} style={{ fontSize: 20 }}>{g.name}</T>
-            <T v="hero" numberOfLines={1} adjustsFontSizeToFit>{money(g.saved)}</T>
-            <T v="sub" color={soft.sub}>of {money(g.target)}</T>
-          </View>
-          <View style={{ width: 88, height: 88, borderRadius: 30, backgroundColor: soft.raised, alignItems: 'center', justifyContent: 'center' }}><Icon name={g.icon} size={50} color={soft.strong} /></View>
-        </View>
-        <Blocks value={x.share} color={soft.strong} track={soft.raised} />
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><T w="s">{done(x.share)} saved</T><T v="sub" color={soft.text}>{x.left ? `${money(x.left)} to go` : 'Goal reached'}</T></View>
-      </Hero>
+      <Ticket color={g.color} label={g.name} value={g.saved} sub={`of ${money(g.target)}`} art={<Glyph icon={g.icon} color={g.color} />}
+        facts={[['percent-outline', 'Saved', done(x.share)], x.left ? ['flag-outline', 'To go', x.left] : ['flag-checkered', 'Goal', 'Reached'], !!g.deadline && !!x.left && ['calendar', 'By', fmtSmart(g.deadline)]]}>
+        <Blocks value={x.share} color={g.color} />
+      </Ticket>
 
       <View style={{ gap: 2 }}>
         <View style={{ flexDirection: 'row' }}><PacePill g={g} /></View>

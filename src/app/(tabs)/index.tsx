@@ -39,8 +39,8 @@ export default function Home() {
             <T v="sub">Monthly limit</T>
             <T v="sub" w="m" color={limit.left < 0 ? c.expense : c.text}>{limit.left < 0 ? 'Over the limit' : `${Math.round((1 - limit.used) * 100)}% left`}</T>
           </View>
-          <View style={{ height: 6, borderRadius: 3, backgroundColor: c.raised, overflow: 'hidden' }}>
-            <View style={{ height: 6, borderRadius: 3, width: `${Math.min(100, limit.used * 100)}%`, backgroundColor: limit.left < 0 ? c.chartExpense : c.accent }} />
+          <View style={{ height: 10, borderRadius: 5, backgroundColor: c.raised, overflow: 'hidden' }}>
+            <View style={{ height: 10, borderRadius: 5, width: `${Math.min(100, limit.used * 100)}%`, backgroundColor: limit.left < 0 ? c.chartExpense : c.accent }} />
           </View>
         </Press>
       )}
@@ -63,7 +63,7 @@ export default function Home() {
         </Slide>
       </Swipe>
       <View style={[s.wide, { position: 'absolute', bottom: 0, height: 0 }]} pointerEvents="box-none">
-        <Press scale={0.92} accessibilityLabel="Add expense" onPress={() => router.push('/add')} style={{ position: 'absolute', right: 18, bottom: 18, width: 64, height: 64, borderRadius: 20, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 14px rgba(0,0,0,0.25)' }}>
+        <Press scale={0.92} accessibilityLabel="Add expense" onPress={() => router.push('/add')} style={{ position: 'absolute', right: 18, bottom: 18, width: 64, height: 64, borderRadius: 24, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 14px rgba(0,0,0,0.25)' }}>
           <Icon name="plus" size={32} color={c.onAccent} />
         </Press>
       </View>

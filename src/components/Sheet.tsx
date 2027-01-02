@@ -4,12 +4,12 @@ import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-na
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
-import { addDays, makeKey, monthGrid, MON, MONTHS, parts, todayKey, type YM } from '../lib/dates';
+import { addDays, monthGrid, MON, MONTHS, parts, todayKey, type YM } from '../lib/dates';
 import { evaluate, pressKey } from '../lib/money';
 import { useSettings } from '../store';
 import { ms } from './speed';
 import { useColors } from './theme';
-import { Button, Icon, IconButton, MonthSwitch, Press, T, useMoney, useMonth, WIDTH } from './ui';
+import { Badge, Button, Icon, IconButton, MonthSwitch, Press, T, useMoney, useMonth, WIDTH } from './ui';
 
 /** iOS cannot open one sheet while another is still closing, so wait this long between them. */
 export const SHEET_GAP = 320;
@@ -61,7 +61,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
             <GestureDetector gesture={pan}>
               <View style={{ paddingHorizontal: 20, paddingBottom: title ? 14 : 4 }}>
                 <View style={[st.grip, { backgroundColor: c.faint }]} />
-                {title && <T v="title" style={{ fontSize: 19 }} accessibilityRole="header">{title}</T>}
+                {title && <T v="title" style={{ fontSize: 22 }} accessibilityRole="header">{title}</T>}
               </View>
             </GestureDetector>
             <ScrollView bounces={false} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: bottom + 20, gap: 16 }}>{children}</ScrollView>
@@ -83,12 +83,12 @@ export function PickSheet<V>({ open, onClose, title, options, value, onPick, not
           const on = o.value === value;
           return (
             <Press key={String(o.value)} scale={0.985} accessibilityState={{ selected: on }} style={st.opt} onPress={() => { onClose(); onPick(o.value); }}>
-              {o.icon && <Icon name={o.icon} color={on ? c.accentText : c.sub} />}
+              {o.icon && <Badge icon={o.icon} />}
               <View style={{ flex: 1 }}>
-                <T w={on ? 's' : 'r'}>{o.label}</T>
+                <T w={on ? 'b' : 'm'}>{o.label}</T>
                 {o.sub && <T v="sub" style={{ fontSize: 13 }}>{o.sub}</T>}
               </View>
-              {on && <Icon name="check" color={c.accentText} />}
+              {on && <View style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: c.accent }}><Icon name="check" size={18} color={c.onAccent} /></View>}
             </Press>
           );
         })}
@@ -161,7 +161,7 @@ export function MonthSheet({ open, onClose, value, onPick }: { open: boolean; on
           const on = y === value.y && m === value.m;
           return (
             <View key={name} style={{ width: '25%', paddingHorizontal: 4 }}>
-              <Press onPress={() => { onClose(); onPick({ y, m }); }} accessibilityLabel={`${MONTHS[m]} ${y}`} accessibilityState={{ selected: on }} style={{ height: 50, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.accent : c.raised }}>
+              <Press onPress={() => { onClose(); onPick({ y, m }); }} accessibilityLabel={`${MONTHS[m]} ${y}`} accessibilityState={{ selected: on }} style={{ height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.accent : c.raised }}>
                 <T w="m" color={on ? c.onAccent : c.text}>{name}</T>
               </Press>
             </View>
@@ -184,8 +184,8 @@ export function Keypad({ expr, onChange, onOk, okLabel = 'OK', disabled }: { exp
         return (
           <View key={k} style={{ width: '25%', padding: 4 }}>
             <Press scale={0.93} disabled={ok && disabled} accessibilityLabel={names[k] ?? k} onPress={() => (ok ? onOk() : onChange(pressKey(expr, k)))} onLongPress={k === 'del' ? () => onChange('') : undefined}
-              style={{ height: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: ok ? c.accent : side ? c.raised : 'transparent' }}>
-              {k === 'del' ? <Icon name="backspace-outline" color={c.text} /> : ok ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><T w="s" color={c.onAccent}>{okLabel}</T><Icon name="check" size={20} color={c.onAccent} /></View> : <T style={{ fontSize: k === '00' ? 20 : 25 }}>{k}</T>}
+              style={{ height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: ok ? c.accent : side ? 'transparent' : c.raised }}>
+              {k === 'del' ? <Icon name="backspace-outline" color={c.text} /> : ok ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><T w="s" color={c.onAccent}>{okLabel}</T><Icon name="check" size={20} color={c.onAccent} /></View> : <T w="s" style={{ fontSize: k === '00' ? 19 : 23 }}>{k}</T>}
             </Press>
           </View>
         );
@@ -214,9 +214,9 @@ export function AmountSheet({ open, onClose, title, initial, onSave, onClear, cl
 }
 
 const st = StyleSheet.create({
-  sheet: { borderTopLeftRadius: 28, borderTopRightRadius: 28, width: '100%', maxWidth: WIDTH, alignSelf: 'center' },
-  grip: { width: 36, height: 4, borderRadius: 2, alignSelf: 'center', marginTop: 10, marginBottom: 16 },
-  opt: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 52, paddingVertical: 8 },
+  sheet: { borderTopLeftRadius: 36, borderTopRightRadius: 36, width: '100%', maxWidth: WIDTH, alignSelf: 'center' },
+  grip: { width: 44, height: 5, borderRadius: 3, alignSelf: 'center', marginTop: 10, marginBottom: 16 },
+  opt: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 58, paddingVertical: 8 },
   cell: { width: '14.285%', textAlign: 'center' },
   day: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
 });

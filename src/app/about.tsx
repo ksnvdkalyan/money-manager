@@ -1,13 +1,14 @@
 import Constants from 'expo-constants';
 import * as Linking from 'expo-linking';
 import { Fragment, useState } from 'react';
-import { Image, Platform, View } from 'react-native';
+import { Platform, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { driveReady } from '../lib/drive';
 import { canRead } from '../sms/native';
 import { fmtFull } from '../lib/dates';
 import { useStore } from '../store';
 import { fadeIn, layout } from '../components/motion';
+import { Ticket } from '../components/ticket';
 import { Card, Divider, Icon, Press, Row, Screen, Section, T } from '../components/ui';
 
 const config = Constants.expoConfig;
@@ -46,15 +47,11 @@ export default function About() {
   ];
   return (
     <Screen title="About">
-      <View style={{ alignItems: 'center', gap: 8, paddingTop: 20, paddingBottom: 4 }}>
-        <Image source={require('../../assets/icon.png')} style={{ width: 88, height: 88, borderRadius: 22 }} accessibilityIgnoresInvertColors />
-        <T v="title" style={{ fontSize: 22, marginTop: 8 }}>Money Manager</T>
-        <T v="sub">Version {config?.version}{build ? ` (build ${build})` : ''}</T>
-        <T v="sub" style={{ textAlign: 'center', lineHeight: 20, paddingHorizontal: 24, marginTop: 4 }}>See where your money goes, what is due next, and how this month compares with the last.</T>
-      </View>
+      <Ticket art="mark" label="Money Manager" text="See where your money goes, what is due next, and how this month compares with the last."
+        facts={[['tag-outline', 'Version', config?.version ?? ''], !!build && ['hammer-wrench', 'Build', String(build)]]} />
 
       <Section title="What you can do">
-        <Card>{FEATURES.map(([icon, title, text], i) => <Fragment key={title}>{i > 0 && <Divider inset={60} />}<Row icon={icon} title={title} sub={text} /></Fragment>)}</Card>
+        <Card>{FEATURES.map(([icon, title, text], i) => <Fragment key={title}>{i > 0 && <Divider inset={70} />}<Row icon={icon} title={title} sub={text} /></Fragment>)}</Card>
       </Section>
 
       <Section title="Questions">
@@ -77,13 +74,13 @@ export default function About() {
       <Section title="Privacy">
         <Card>
           <Row icon="lock-outline" title="Your data stays on this phone" sub={`It leaves only when you share or export it${driveReady ? ', turn on Google Drive backup,' : ''} or through your phone's own backup if that is on.`} />
-          <Divider inset={60} />
+          <Divider inset={70} />
           <Row icon="account-off-outline" title="No account, ads or tracking" sub="The app works without the internet." />
-          <Divider inset={60} />
+          <Divider inset={70} />
           <Row icon="message-lock-outline" title="Messages" sub={canRead ? 'Off until you turn it on. Messages are read on this phone only. Once you choose senders, only theirs are read.' : 'The app sees only the text you paste.'} />
-          <Divider inset={60} />
+          <Divider inset={70} />
           <Row icon="image-outline" title="Photos" sub="The app sees only the picture you choose for an icon, and keeps a small copy." />
-          <Divider inset={60} />
+          <Divider inset={70} />
           <Row icon="delete-outline" title="Before you remove the app" sub="Export a full copy first. Removing the app deletes its data from this phone." />
         </Card>
       </Section>
@@ -96,9 +93,9 @@ export default function About() {
         <Section title="More">
           <Card>
             <Row icon="download-outline" title="Latest version" sub="Open the download page" onPress={() => void Linking.openURL(`${repo}/releases/latest`)} />
-            <Divider inset={60} />
+            <Divider inset={70} />
             <Row icon="shield-lock-outline" title="Privacy policy" onPress={() => void Linking.openURL(`${repo}/blob/main/docs/privacy.md`)} />
-            <Divider inset={60} />
+            <Divider inset={70} />
             <Row icon="github" title="Source code" onPress={() => void Linking.openURL(repo)} />
           </Card>
         </Section>

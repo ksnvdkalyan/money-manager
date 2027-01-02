@@ -5,9 +5,9 @@ import { Divider, Icon, T } from './ui';
 
 export const useSoft = (color: string) => softCard(useColors(), color);
 
-/** The large tinted card at the top of a screen. */
-export function Hero({ color, children, style }: { color: string; children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  return <View style={[{ backgroundColor: useSoft(color).bg, borderRadius: 30, padding: 20, gap: 16 }, style]}>{children}</View>;
+/** A card in a soft shade of one color, for lists where each item has its own. */
+export function SoftCard({ color, children, style }: { color: string; children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  return <View style={[{ backgroundColor: useSoft(color).bg, borderRadius: 28, padding: 18, gap: 14 }, style]}>{children}</View>;
 }
 
 export function Meter({ value, color, track, height = 6 }: { value: number; color: string; track?: string; height?: number }) {
@@ -20,19 +20,23 @@ export function Meter({ value, color, track, height = 6 }: { value: number; colo
   );
 }
 
-/** Progress as a row of blocks. The last one fills part way, so the picture matches the number. */
-export function Blocks({ value, color, track, count = 10 }: { value: number; color: string; track: string; count?: number }) {
+/** Progress as a row of glossy tubes. The last one fills part way, so the picture matches the number. */
+export function Blocks({ value, color, track, count = 10 }: { value: number; color: string; track?: string; count?: number }) {
+  const c = useColors();
   const at = Math.max(0, Math.min(1, value));
   return (
     <View accessible accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(at * 100) }} style={{ flexDirection: 'row', gap: 6 }}>
       {Array.from({ length: count }, (_, i) => (
-        <View key={i} style={{ flex: 1, height: 38, borderRadius: 9, backgroundColor: track, overflow: 'hidden' }}>
-          <View style={{ height: 38, width: `${Math.max(0, Math.min(1, at * count - i)) * 100}%`, backgroundColor: color }} />
+        <View key={i} style={{ flex: 1, maxWidth: 56, height: 42, borderRadius: 14, backgroundColor: track ?? c.raised, overflow: 'hidden' }}>
+          <View style={{ height: 42, width: `${Math.max(0, Math.min(1, at * count - i)) * 100}%`, backgroundColor: color, overflow: 'hidden' }}><Shine /></View>
         </View>
       ))}
     </View>
   );
 }
+
+/** The light along the left of a tube. */
+export const Shine = () => <View style={{ position: 'absolute', left: 6, top: 7, bottom: 7, width: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.42)' }} />;
 
 /** A short state with an icon, so it never depends on colour alone. */
 export function Pill({ icon, label, tone = 'plain' }: { icon: string; label: string; tone?: 'good' | 'bad' | 'plain' }) {

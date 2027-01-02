@@ -12,7 +12,7 @@ import { toast } from '../components/feedback';
 import { tick } from '../components/haptics';
 import { ConfirmSheet, Sheet } from '../components/Sheet';
 import { tint, useColors } from '../components/theme';
-import { Button, Field, GridCell, Icon, IconButton, Press, s, Screen, T, Tile } from '../components/ui';
+import { Button, Field, GridCell, Icon, IconButton, Press, s, Screen, Segments, T, Tile } from '../components/ui';
 
 const COLS = 4;
 const ROW = 108;
@@ -117,16 +117,7 @@ export default function Categories() {
 
   return (
     <Screen title="Categories" scroll={false} right={<IconButton icon="plus" label="Add category" onPress={() => edit(blank)} />}>
-      {!expensesOnly && <View style={{ backgroundColor: c.card }}>
-        <View style={[s.wide, { flexDirection: 'row' }]}>
-          {(['expense', 'income'] as const).map((k) => (
-            <Pressable key={k} accessibilityRole="tab" accessibilityState={{ selected: type === k }} onPress={() => setType(k)} style={{ flex: 1, alignItems: 'center', paddingVertical: 13 }}>
-              <T w={type === k ? 's' : 'm'} color={type === k ? c.text : c.sub}>{k === 'expense' ? 'Expense' : 'Income'}</T>
-              {type === k && <View style={{ position: 'absolute', bottom: 0, width: 72, height: 3, borderRadius: 2, backgroundColor: c.accent }} />}
-            </Pressable>
-          ))}
-        </View>
-      </View>}
+      {!expensesOnly && <View style={[s.wide, { paddingHorizontal: 16, paddingTop: 6 }]}><Segments tabs options={[['expense', 'Expense'], ['income', 'Income']] as const} value={type} onChange={setType} /></View>}
       <ScrollView contentContainerStyle={[s.wide, { padding: 8, paddingBottom: bottom + 32, gap: 16 }]}>
         <T v="sub" style={{ padding: 8, paddingBottom: 0 }}>Tap to edit. Hold and drag to reorder.</T>
         <Grid key={type} cats={cats} onEdit={edit} onRemove={setGone} />

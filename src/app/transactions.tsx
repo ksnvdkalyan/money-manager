@@ -5,10 +5,10 @@ import { inPeriod, MONTHS, parts, periodDays } from '../lib/dates';
 import { percent, round2, sum } from '../lib/money';
 import { groupByDate, totals, within } from '../lib/reports';
 import { useSettings, useTx } from '../store';
-import { Hero, useSoft } from '../components/progress';
 import { useColors } from '../components/theme';
+import { Glyph, Ticket } from '../components/ticket';
 import { DayGroup } from '../components/tx';
-import { Chip, Empty, s, Screen, T, Tile, useCategory, useMoney } from '../components/ui';
+import { Empty, s, Screen, Segments, useCategory, useMoney } from '../components/ui';
 
 type Group = ReturnType<typeof groupByDate>[number];
 const byMonth = (days: Group[]): Group[] => {
@@ -25,7 +25,6 @@ export default function Transactions() {
   const { percentOnly } = useSettings();
   const found = useCategory()(cat);
   const look = found ?? { name: cat ? 'Other' : 'All expenses', icon: cat ? 'tag-outline' : 'chart-pie', color: cat ? '#7F9AA6' : c.accent };
-  const soft = useSoft(look.color);
   const txs = useTx();
   const type = found?.type ?? 'expense';
   const long = periodDays({ from, to, label }) > 62;
@@ -39,28 +38,13 @@ export default function Transactions() {
   const n = list.length;
   const show = (v: number) => (percentOnly ? percent(total ? v / total : 0) : money(v));
   const share = all ? total / all : 0;
-  const facts: [string, string][] = [[n === 1 ? 'Transaction' : 'Transactions', String(n)], ['Average', show(round2(total / Math.max(1, n)))], ['Highest', show(Math.max(0, ...list.map((t) => t.amount)))]];
 
   const head = (
     <View style={{ gap: 18, paddingBottom: 2 }}>
-      <Hero color={look.color}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <View style={{ flex: 1, gap: 2 }}>
-            <T v="sub" w="m" color={soft.sub}>{label}</T>
-            <T v="hero" numberOfLines={1} adjustsFontSizeToFit>{percentOnly ? percent(share) : money(total)}</T>
-            {(!!cat || percentOnly) && <T v="sub" color={soft.sub}>{percentOnly ? '' : `${percent(share)} `}of {type === 'income' ? 'your income' : 'your spending'}</T>}
-          </View>
-          <View style={{ width: 72, height: 72, borderRadius: 24, backgroundColor: soft.raised, alignItems: 'center', justifyContent: 'center' }}><Tile cat={look} size={52} /></View>
-        </View>
-        <View style={{ height: 1, backgroundColor: soft.line }} />
-        <View style={{ flexDirection: 'row', gap: 12 }}>
-          {facts.map(([l, v]) => <View key={l} style={{ flex: 1, gap: 2 }}><T v="sub" color={soft.sub} style={{ fontSize: 13 }}>{l}</T><T w="b" numberOfLines={1} adjustsFontSizeToFit>{v}</T></View>)}
-        </View>
-      </Hero>
+      <Ticket color={look.color} label={label} value={percentOnly ? percent(share) : total} sub={cat || percentOnly ? `${percentOnly ? '' : `${percent(share)} `}of ${type === 'income' ? 'your income' : 'your spending'}` : undefined} art={cat ? <Glyph icon={look.icon} color={look.color} /> : 'chart'}
+        facts={[['format-list-bulleted', n === 1 ? 'Entry' : 'Entries', String(n)], ['chart-line', 'Average', show(round2(total / Math.max(1, n)))], ['arrow-up', 'Highest', show(Math.max(0, ...list.map((t) => t.amount)))]]} />
       {days.length > 0 && days[0].date.slice(0, 7) !== days[days.length - 1].date.slice(0, 7) && (
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Chip label="By day" on={!monthly} onPress={() => setMonthly(false)} /><Chip label="By month" on={monthly} onPress={() => setMonthly(true)} />
-        </View>
+        <Segments options={[['day', 'By day'], ['month', 'By month']] as const} value={monthly ? 'month' : 'day'} onChange={(v) => setMonthly(v === 'month')} />
       )}
     </View>
   );

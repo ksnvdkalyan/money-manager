@@ -9,7 +9,8 @@ import { attempt } from '../lib/share';
 import type { Data } from '../lib/types';
 import { useStore } from '../store';
 import { toast } from '../components/feedback';
-import { useColors } from '../components/theme';
+import { INK, POP, useColors } from '../components/theme';
+import { Ticket } from '../components/ticket';
 import { Button, Card, Chip, Divider, s, Screen, Section, T, useMoney } from '../components/ui';
 
 export default function Import() {
@@ -40,10 +41,11 @@ export default function Import() {
 
   return (
     <Screen title="Import">
+      <Ticket art="import" label="Bring your history" text="From another app, or from a full copy." />
       <Card style={{ padding: 20, gap: 18 }}>
         {[['Export from your old app', 'CSV or Excel. A full copy from this app works too.'], ['Save the file to your phone', ''], ['Choose it here', 'You can check it before anything is added.']].map(([a, b], i) => (
           <View key={a} style={{ flexDirection: 'row', gap: 14 }}>
-            <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: c.raised, alignItems: 'center', justifyContent: 'center' }}><T w="s" style={{ fontSize: 14 }}>{i + 1}</T></View>
+            <View style={{ width: 32, height: 32, borderRadius: 11, backgroundColor: POP[i], alignItems: 'center', justifyContent: 'center' }}><T w="b" color={INK.panel} style={{ fontSize: 14 }}>{i + 1}</T></View>
             <View style={{ flex: 1, gap: 2, paddingTop: 4 }}><T>{a}</T>{!!b && <T v="sub">{b}</T>}</View>
           </View>
         ))}

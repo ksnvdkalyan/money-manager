@@ -3,6 +3,7 @@ import { formatMoney, formatNumber } from '../lib/money';
 import type { Settings } from '../lib/types';
 import { useStore } from '../store';
 import { PickSheet, type Option } from '../components/Sheet';
+import { Ticket } from '../components/ticket';
 import { Card, Divider, Row, Screen, Section, Toggle } from '../components/ui';
 
 type Key = 'motion' | 'weekStart' | 'monthStart' | 'numberFormat' | 'decimals' | 'symbolAfter';
@@ -23,23 +24,24 @@ export default function General() {
   const keys: Key[] = ['motion', 'weekStart', 'monthStart', 'numberFormat', 'decimals', 'symbolAfter'];
   return (
     <Screen title="General settings">
+      <Ticket art="settings" label="Make it yours" text="What is counted, and how it looks." />
       <Section title="What to track">
         <Card>
           <Row icon="cash-minus" title="Track only expenses" sub="Leaves income and balance out everywhere. Income you already recorded is kept, and returns when you turn this off." right={<Toggle label="Track only expenses" value={st.expensesOnly} onChange={(expensesOnly) => set({ expensesOnly })} />} />
-          <Divider inset={60} />
+          <Divider inset={70} />
           <Row icon="calendar-arrow-right" title="Carry over to the next month" sub={st.carryOver ? (st.expensesOnly ? 'What is left of a limit or budget, or overspent, moves into the next month.' : 'Money left at the end of a month moves into the next one. So does what is left of a limit or budget, or overspent.') : 'Every month is measured on its own and starts from zero.'} right={<Toggle label="Carry over to the next month" value={st.carryOver} onChange={(carryOver) => set({ carryOver })} />} />
         </Card>
       </Section>
-      <Section title="Dates"><Card>{row('weekStart')}<Divider inset={60} />{row('monthStart')}</Card></Section>
-      <Section title="Amounts"><Card>{row('numberFormat')}<Divider inset={60} />{row('decimals')}<Divider inset={60} />{row('symbolAfter')}</Card></Section>
+      <Section title="Dates"><Card>{row('weekStart')}<Divider inset={70} />{row('monthStart')}</Card></Section>
+      <Section title="Amounts"><Card>{row('numberFormat')}<Divider inset={70} />{row('decimals')}<Divider inset={70} />{row('symbolAfter')}</Card></Section>
       <Section title="Behaviour">
         <Card>
           <Row icon="gesture-swipe-horizontal" title="Swipe to edit or delete" sub="Swipe a transaction right to edit it, or left to delete it. Swipe anywhere else, or use the arrows, to change the month." right={<Toggle label="Swipe to edit or delete" value={st.swipeActions} onChange={(swipeActions) => set({ swipeActions })} />} />
-          <Divider inset={60} />
+          <Divider inset={70} />
           {row('motion')}
-          <Divider inset={60} />
+          <Divider inset={70} />
           <Row icon="vibrate" title="Haptic feedback" right={<Toggle label="Haptic feedback" value={st.haptics} onChange={(haptics) => set({ haptics })} />} />
-          <Divider inset={60} />
+          <Divider inset={70} />
           <Row icon="eye-off-outline" title="Hide amounts" sub="Shown as •••••• on Home and Calendar" right={<Toggle label="Hide amounts" value={st.hideBalance} onChange={(hideBalance) => set({ hideBalance })} />} />
         </Card>
       </Section>
