@@ -2,10 +2,10 @@ import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { parseHex } from './color';
 import { isIcon } from './icon-data';
 import { fmtFull, isValidKey, makeKey, MON, todayKey } from './dates';
-import { formatMoney, round2 } from './money';
-import { totals } from './reports';
+import { formatMoney, percent, round2 } from './money';
+import { byCategory, totals } from './reports';
 import { DEFAULT_CATEGORIES, DEFAULT_SETTINGS } from './defaults';
-import type { Category, Data, Plan, Settings, Transaction, TxType } from './types';
+import type { Category, Data, Goal, Plan, Settings, Transaction, TxType } from './types';
 
 /* ---- Export ---- */
 const HEADER = ['Date', 'Type', 'Category', 'Amount', 'Currency', 'Note'];
@@ -53,8 +53,27 @@ export const toHTML = (txs: Transaction[], cats: Category[], s: Settings, title:
 .sum{display:flex;gap:28px;margin:14px 0 18px}.sum span{display:block;color:#666;font-size:11px}.sum b{font-size:15px}
 table{width:100%;border-collapse:collapse}thead{display:table-header-group}tr{page-break-inside:avoid}
 th{text-align:left;color:#666;font-weight:600;font-size:11px;border-bottom:1px solid #999}td,th{padding:6px 8px 6px 0}td{border-bottom:1px solid #e5e5e5;vertical-align:top}.n{text-align:right;white-space:nowrap}
-</style></head><body><h1>${esc(title)}</h1><div class="sum"><div><span>Income</span><b>${m(t.income)}</b></div><div><span>Expense</span><b>${m(t.expense)}</b></div><div><span>Balance</span><b>${m(t.balance)}</b></div></div>
+</style></head><body><h1>${esc(title)}</h1><div class="sum">${s.expensesOnly ? '' : `<div><span>Income</span><b>${m(t.income)}</b></div>`}<div><span>Expense</span><b>${m(t.expense)}</b></div>${s.expensesOnly ? '' : `<div><span>Balance</span><b>${m(t.balance)}</b></div>`}</div>
 <table><thead><tr><th>Date</th><th>Category</th><th>Note</th><th class="n">Amount</th></tr></thead><tbody>${rows || '<tr><td colspan="4">No transactions in this period</td></tr>'}</tbody></table></body></html>`;
+};
+
+/* ---- Shares only, with no amounts in the file ---- */
+const shares = (txs: Transaction[], cats: Category[]) => {
+  const names = new Map(cats.map((c) => [c.id, c.name]));
+  return (['expense', 'income'] as const).flatMap((type) => byCategory(txs, type).map((r) => ({ type: type === 'income' ? 'Income' : 'Expense', name: names.get(r.categoryId) ?? 'Other', share: r.share })));
+};
+export const toShareCSV = (txs: Transaction[], cats: Category[]) =>
+  '\ufeff' + [['Type', 'Category', 'Share'], ...shares(txs, cats).map((r) => [r.type, r.name, percent(r.share)])].map((r) => r.map((v) => (/[",\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v)).join(',')).join('\r\n');
+export const toShareHTML = (txs: Transaction[], cats: Category[], title: string) => {
+  const rows = shares(txs, cats);
+  const table = (type: string) => {
+    const mine = rows.filter((r) => r.type === type);
+    return mine.length ? `<h2>${type}</h2><table>${mine.map((r) => `<tr><td>${esc(r.name)}</td><td class="b"><i style="width:${(r.share * 100).toFixed(1)}%"></i></td><td class="n">${esc(percent(r.share))}</td></tr>`).join('')}</table>` : '';
+  };
+  return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>
+@page{margin:18mm 14mm}body{font:13px -apple-system,Roboto,"Segoe UI",sans-serif;color:#1b1b1b}h1{font-size:20px;margin:0}h2{font-size:14px;margin:22px 0 4px}
+table{width:100%;border-collapse:collapse}td{padding:8px 10px 8px 0;border-bottom:1px solid #e5e5e5}.b{width:50%}.b i{display:block;height:7px;border-radius:4px;background:#2F6FED;-webkit-print-color-adjust:exact;print-color-adjust:exact}.n{text-align:right;white-space:nowrap;padding-right:0}
+</style></head><body><h1>${esc(title)}</h1>${table('Expense')}${table('Income')}${rows.length ? '' : '<p>No transactions in this period</p>'}</body></html>`;
 };
 
 /* ---- Reading tables ---- */
@@ -261,11 +280,15 @@ export const fromBackup = (text: string): Data => {
   if (!list(d.plans).every((p) => base(p) && isValidKey(p.startDate) && ['once', 'day', 'week', 'month', 'year'].includes(p.freq) && p.interval >= 1 && Array.isArray(p.handled))) throw bad();
   if (!list(d.goals).every((g) => str(g?.id) && str(g.name) && money(g.target) && money(g.saved))) throw bad();
   return {
-    transactions: d.transactions, goals: d.goals,
+    transactions: d.transactions,
+    goals: d.goals.map(({ since, log, ...g }: Goal) => ({
+      ...g, ...(isValidKey(since) && { since }),
+      ...(Array.isArray(log) && { log: log.filter((x) => isValidKey(x?.date) && Number.isFinite(x.amount)) }),
+    })),
     plans: d.plans.map((p: Plan) => (p.image === undefined || isIcon(p.image) ? p : { ...p, image: undefined })),
     categories: categories.length ? categories : DEFAULT_CATEGORIES,
     budgets: { total: money(d.budgets?.total) ? d.budgets.total : null, byCategory: d.budgets?.byCategory ?? {} },
-    settings: { ...DEFAULT_SETTINGS, ...d.settings, accent: parseHex(d.settings?.accent) ?? DEFAULT_SETTINGS.accent },
+    settings: { ...DEFAULT_SETTINGS, ...d.settings, accent: parseHex(d.settings?.accent) ?? DEFAULT_SETTINGS.accent, motion: ['smooth', 'normal', 'fast', 'off'].includes(d.settings?.motion) ? d.settings.motion : 'normal' },
   };
 };
 

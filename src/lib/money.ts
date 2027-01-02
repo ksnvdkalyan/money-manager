@@ -46,6 +46,13 @@ export const formatMoney = (n: number, f: Fmt, sign: 'auto' | 'always' | 'none' 
   return pre + withSymbol(formatNumber(n, f), f);
 };
 
+/** 0.1234 -> 12.3% */
+export const percent = (share: number, sign?: 'always') => {
+  const a = Math.abs(share);
+  const pre = a < 0.0005 ? '' : share < 0 ? '−' : sign ? '+' : '';
+  return `${pre}${a > 0 && a < 0.001 ? '<0.1' : (a * 100).toFixed(1)}%`;
+};
+
 /** 2199 -> 2.2K. Indian grouping uses lakh and crore. */
 export const compact = (n: number, f: Fmt) => {
   const a = Math.abs(n);

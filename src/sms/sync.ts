@@ -1,4 +1,5 @@
 import { collect, isDue, READER, senderKey, type Message, type Pending } from '../lib/sms';
+import { tracked } from '../lib/reports';
 import { useStore } from '../store';
 import { addresses, allowed, read } from './native';
 import { useSms } from './store';
@@ -21,7 +22,9 @@ export const approve = (list: Pending[]) => {
 const take = (messages: Message[], review: boolean) => {
   const s = useSms.getState();
   const { transactions, categories, settings, addTx } = useStore.getState();
-  const { found, seen } = collect(messages, { transactions, categories, currency: settings.currency, seen: s.seen, pending: s.pending, again: s.reader < READER });
+  const all = collect(messages, { transactions, categories, currency: settings.currency, seen: s.seen, pending: s.pending, again: s.reader < READER });
+  const { seen } = all;
+  const found = tracked(all.found, settings);
   const wait = found.filter((p) => review || p.warn);
   const add = found.filter((p) => !wait.includes(p));
   add.forEach((p) => addTx(toTx(p)));

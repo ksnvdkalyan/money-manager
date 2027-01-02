@@ -18,8 +18,8 @@ const FEATURES: [icon: string, title: string, text: string][] = [
   ['receipt-text-outline', 'Everyday spending', 'Add expenses and income, then see them by day, search them or switch month.'],
   ['calendar-sync-outline', 'Subscriptions and bills', 'See what is paid, overdue or coming up, with your own icons if you like.'],
   ['message-text-outline', 'Payments from messages', canRead ? 'Turn your bank’s text messages into transactions, with your approval if you like.' : 'Paste a bank message and the app fills in the transaction.'],
-  ['chart-donut', 'Reports', 'Break spending down by category, and compare weeks, months, years or any dates.'],
-  ['target', 'Plans', 'Set a monthly limit, budgets for categories and savings goals.'],
+  ['chart-donut', 'Reports', 'Break spending down by category, and compare up to six weeks, months, years or date ranges.'],
+  ['target', 'Goals and budgets', 'Save towards something, or set limits, and see what is done, left or skipped.'],
   ['widgets-outline', 'Widgets', 'Keep your spending and next payments on your home screen.'],
 ];
 const ANSWERS: [question: string, answer: string][] = [
@@ -28,7 +28,9 @@ const ANSWERS: [question: string, answer: string][] = [
   canRead
     ? ['How do I add payments from my messages?', 'Go to Settings, Read from messages and turn it on. Choose your banks, how often to check, and whether you want to approve each payment first. Anything added can be edited like any other transaction.']
     : ['Can the app read my bank messages?', 'Apple does not let apps read messages. Copy the message, then go to Settings, Read from messages, Paste a message.'],
-  ['How do I use my own icon?', 'Open the plan and tap the icon at the top, then choose a picture. You can return to the standard icon at any time.'],
+  ['How do I use my own icon?', 'Open Settings, Payments, choose a payment and tap the pencil. Tap the icon at the top, then choose a picture. You can return to the standard icon at any time.'],
+  ['How do I see only percentages?', 'In Reports, tap % at the top. Pictures and files you share then leave out the amounts too.'],
+  ['Can I track only my expenses?', 'Yes. Go to Settings, General settings and turn on Track only expenses. You can also choose there whether money left over moves into the next month.'],
   ['How do I move to a new phone?', 'Go to Settings, Export and save a full copy. On the new phone, open that file from Settings, Import.'],
   ['Does changing the currency convert my amounts?', 'No. Only the symbol changes. The numbers you entered stay the same.'],
   ['Why does my widget show an older date?', 'Widgets update when you use the app. Open it once and they catch up.'],
@@ -58,14 +60,14 @@ export default function About() {
       <Section title="Questions">
         <Card>
           {ANSWERS.map(([q, a], i) => (
-            <Animated.View key={q} layout={layout}>
+            <Animated.View key={q} layout={layout()}>
               {i > 0 && <Divider inset={18} />}
               <Press scale={0.985} onPress={() => setOpen(open === i ? null : i)} accessibilityState={{ expanded: open === i }} style={{ paddingHorizontal: 18, paddingVertical: 15, gap: 8 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                   <T style={{ flex: 1 }}>{q}</T>
                   <Icon name={open === i ? 'chevron-up' : 'chevron-down'} />
                 </View>
-                {open === i && <Animated.View entering={fadeIn}><T v="sub" style={{ lineHeight: 21 }}>{a}</T></Animated.View>}
+                {open === i && <Animated.View entering={fadeIn()}><T v="sub" style={{ lineHeight: 21 }}>{a}</T></Animated.View>}
               </Press>
             </Animated.View>
           ))}

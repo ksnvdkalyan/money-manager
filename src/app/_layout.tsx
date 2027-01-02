@@ -11,18 +11,29 @@ import { useEffect, useMemo } from 'react';
 import { AppState, Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { toast, Toast } from '../components/feedback';
+import { ms } from '../components/speed';
 import { useColors } from '../components/theme';
 import { autoBackup } from '../lib/drive';
 import { scheduleChecks } from '../sms/background';
 import { summary, syncMessages } from '../sms/sync';
-import { useStore } from '../store';
+import { useSettings, useStore } from '../store';
 import { syncWidgets, watchWidgets } from '../widgets/sync';
 
 void SplashScreen.preventAutoHideAsync();
 export const unstable_settings = { anchor: '(tabs)' };
 
+// Android's own screen movements each have a fixed length, so the speed is chosen by picking between them.
+const IOS = Platform.OS === 'ios';
+const SCREENS = {
+  smooth: { push: IOS ? 'default' : 'slide_from_right', up: 'slide_from_bottom', fade: 'fade' },
+  normal: { push: IOS ? 'default' : 'ios_from_right', up: 'slide_from_bottom', fade: 'fade' },
+  fast: { push: IOS ? 'simple_push' : 'fade', up: 'fade', fade: 'fade' },
+  off: { push: 'none', up: 'none', fade: 'none' },
+} as const;
+
 export default function Layout() {
   const c = useColors();
+  const motion = SCREENS[useSettings().motion] ?? SCREENS.normal;
   const [loaded, error] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold });
   const ready = loaded || !!error;
 
@@ -56,10 +67,10 @@ export default function Layout() {
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: c.bg }}>
       <ThemeProvider value={theme}>
         <StatusBar style={c.dark ? 'light' : 'dark'} />
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: Platform.OS === 'ios' ? 'default' : 'ios_from_right' }}>
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: motion.push, animationDuration: ms(350) }}>
           <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="add" options={{ animation: 'slide_from_bottom' }} />
-          <Stack.Screen name="search" options={{ animation: 'fade' }} />
+          <Stack.Screen name="add" options={{ animation: motion.up }} />
+          <Stack.Screen name="search" options={{ animation: motion.fade }} />
         </Stack>
         <Toast />
       </ThemeProvider>

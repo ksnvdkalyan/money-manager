@@ -19,7 +19,7 @@ export function RepeatFields({ value, onChange, start, onceLabel, alwaysAuto }: 
   const [end, setEnd] = useState(false);
   const repeats = value.freq !== 'once';
   return (
-    <Animated.View layout={layout} style={{ gap: 18 }}>
+    <Animated.View layout={layout()} style={{ gap: 18 }}>
       <View style={s.wrap}>
         {FREQS.map(([f, label]) => (
           <Chip key={f} label={f === 'once' && onceLabel ? onceLabel : label} on={!custom && value.freq === f} onPress={() => { setCustom(false); onChange({ ...value, freq: f, interval: 1, endDate: f === 'once' ? undefined : value.endDate }); }} />
@@ -27,7 +27,7 @@ export function RepeatFields({ value, onChange, start, onceLabel, alwaysAuto }: 
         <Chip label="Custom…" on={custom} onPress={() => { setCustom(true); onChange({ ...value, freq: repeats ? value.freq : 'month', interval: Math.max(2, value.interval) }); }} />
       </View>
       {custom && repeats && (
-        <Animated.View entering={fadeIn} style={{ gap: 10 }}>
+        <Animated.View entering={fadeIn()} style={{ gap: 10 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <T style={{ flex: 1 }}>Every</T>
             <IconButton icon="minus-circle-outline" label="Less often" onPress={() => onChange({ ...value, interval: Math.max(1, value.interval - 1) })} />

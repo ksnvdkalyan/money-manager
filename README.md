@@ -1,3 +1,5 @@
+<img src="assets/logo.png" width="96" alt="Money Manager icon: two rising arches that form the letter m">
+
 # Money Manager
 
 Track what you spend, turn bank messages into transactions, see every subscription on a calendar, and compare one month with another. Built with React Native for Android and iOS. Your data stays on your phone.
@@ -6,13 +8,19 @@ Track what you spend, turn bank messages into transactions, see every subscripti
   <img src="docs/screenshots/home.jpg" width="24%" alt="Home: this month's spending grouped by day">
   <img src="docs/screenshots/calendar.jpg" width="24%" alt="Calendar: daily spending with subscriptions marked as paid or upcoming">
   <img src="docs/screenshots/reports.jpg" width="24%" alt="Reports: spending by category">
-  <img src="docs/screenshots/compare.jpg" width="24%" alt="Compare: this month against last month">
+  <img src="docs/screenshots/compare.jpg" width="24%" alt="Compare: four months side by side">
 </p>
 <p>
   <img src="docs/screenshots/add.jpg" width="24%" alt="Add expense: categories and a calculator keypad">
-  <img src="docs/screenshots/plan.jpg" width="24%" alt="Plan: month-end forecast, goals and planned payments">
+  <img src="docs/screenshots/category.jpg" width="24%" alt="One category from Reports, with its transactions grouped by day">
   <img src="docs/screenshots/settings.jpg" width="24%" alt="Settings">
   <img src="docs/screenshots/home-light.jpg" width="24%" alt="Home in the light theme">
+</p>
+<p>
+  <img src="docs/screenshots/goal.jpg" width="24%" alt="Goal: how much is saved, whether it is on track and months skipped">
+  <img src="docs/screenshots/budget.jpg" width="24%" alt="Budget: what is left this month and how earlier months went">
+  <img src="docs/screenshots/payment.jpg" width="24%" alt="Planned payment: how many are paid, skipped and still to come">
+  <img src="docs/screenshots/edit.jpg" width="24%" alt="Edit transaction: type, amount, name, date and every category">
 </p>
 <p>
   <img src="docs/screenshots/messages.jpg" width="24%" alt="Read from messages: senders, when to check and approval">
@@ -21,7 +29,6 @@ Track what you spend, turn bank messages into transactions, see every subscripti
   <img src="docs/screenshots/widget.jpg" width="24%" alt="This month's spending as an iPhone home screen widget">
 </p>
 <p>
-  <img src="docs/screenshots/edit.jpg" width="24%" alt="Edit transaction: type, amount, name, date and every category">
   <img src="docs/screenshots/backup.jpg" width="24%" alt="Google Drive backup: account, daily backup and saved copies">
 </p>
 
@@ -29,6 +36,7 @@ Track what you spend, turn bank messages into transactions, see every subscripti
 
 ## What's new
 
+- **1.3.0** A new app icon and Home card. Goals, budgets and planned payments each have their own section. Reports can show percentages only, Compare takes up to six periods, and there are two new widgets. You can also track only expenses, carry money over to the next month and change the animation speed.
 - **1.2.2** Backing up by hand while the daily backup runs now saves one copy instead of several.
 - **1.2.1** Google Drive backup is switched on.
 - **1.2.0** Widgets fill any size, there is a new edit screen, swipes can edit or delete, and more bank transfer messages are understood.
@@ -55,17 +63,20 @@ adb install -r money-manager.apk
 
 ## What it does
 
-- **Home** shows the month's total and every transaction grouped by day. Swipe to change month, or search across everything. In **Settings > General settings** you can make a swipe on a transaction edit or delete it, with a few seconds to undo.
+- **Home** puts what you spent, your income and your balance in one card, and compares spending with the same days last month. Below it is every transaction, grouped by day. Swipe to change month, or search across everything. In **Settings > General settings** you can make a swipe on a transaction edit or delete it, with a few seconds to undo.
 - **Add** has a keypad that can add and subtract, and can repeat an expense daily, weekly, monthly, yearly or on your own schedule.
 - **Edit** any transaction on one screen, with its type, amount, name, date and every category in view.
 - **Calendar** shows daily spending and planned payments together: what is paid, what is overdue and what is next. Give any subscription your own icon.
-- **Reports** break down spending and income by category, for any period.
-- **Compare** sets two weeks, months, years or custom ranges side by side. A part-finished month is compared over the same number of days.
+- **Reports** break down spending and income by category, for any period. Tap a category to see its transactions by day, or switch to **%** to view and share percentages without any amounts.
+- **Compare** sets up to six weeks, months, years or custom ranges side by side. A part-finished month is compared over the same number of days.
 - **Read from messages** turns your bank's text messages into transactions, on Android. [How it works](#read-from-messages).
-- **Widgets** put this month's spending, the last 7 days or upcoming payments on your home screen, at any size.
+- **Widgets** put this month's spending, your top categories, the last 7 days, a calendar or upcoming payments on your home screen, at any size.
 - **Google Drive backup** saves a copy every day to your own Drive. [How it works](#google-drive-backup).
 - **Share** a report as an image, a PDF or a CSV.
-- **Plan** covers savings goals, subscriptions, EMIs, monthly budgets and a month-end forecast.
+- **Goals** show how much you have saved, whether you are on track and which months you skipped.
+- **Budgets** set a monthly limit for everything or for one category, and show how earlier months went.
+- **Planned payments** cover subscriptions and EMIs: what is paid, skipped and still to come, with a month-end forecast.
+- **What to track** is up to you. In **Settings > General settings** you can track only expenses, and choose whether money left over carries into the next month.
 - **Settings** include categories, widgets, dark and light themes, any button color you like, 43 currencies, number formats, import, export and reset.
 
 ## Read from messages

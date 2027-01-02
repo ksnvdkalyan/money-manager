@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, TextInput, View } from 'react-native';
-import Animated, { Easing, FadeInDown, LinearTransition } from 'react-native-reanimated';
+import Animated, { Easing, FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fmtSmart, isValidKey, relDay, todayKey } from '../lib/dates';
 import { evaluate } from '../lib/money';
@@ -14,6 +14,8 @@ import { tick } from '../components/haptics';
 import { EditTx } from '../components/EditTx';
 import { NO_REPEAT, RepeatFields, type Rep } from '../components/Repeat';
 import { PlanIcon } from '../components/PlanIcon';
+import { layout } from '../components/motion';
+import { moves, ms } from '../components/speed';
 import { DateSheet, Keypad, Sheet } from '../components/Sheet';
 import { font, tint, useColors } from '../components/theme';
 import { Button, Icon, IconButton, Press, s, Screen, T, Tile, useMoney } from '../components/ui';
@@ -32,7 +34,7 @@ function NewTx() {
   const { bottom } = useSafeAreaInsets();
   const q = useLocalSearchParams<{ date?: string; type?: TxType }>();
   const store = useStore();
-  const [type, setType] = useState<TxType>(q.type === 'income' ? 'income' : 'expense');
+  const [type, setType] = useState<TxType>(q.type === 'income' && !store.settings.expensesOnly ? 'income' : 'expense');
   const [categoryId, setCategory] = useState<string>();
   const [expr, setExpr] = useState('');
   const [note, setNote] = useState('');
@@ -67,7 +69,7 @@ function NewTx() {
   return (
     <Screen scroll={false} title={`Add ${type}`}>
       <KeyboardAvoidingView behavior={Platform.OS === 'web' ? undefined : 'padding'} style={{ flex: 1 }}>
-        <View style={[s.wide, { flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 14 }]}>
+        {!store.settings.expensesOnly && <View style={[s.wide, { flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 14 }]}>
           {(['income', 'expense'] as const).map((k) => {
             const on = k === type;
             const col = k === 'income' ? c.income : c.expense;
@@ -78,7 +80,7 @@ function NewTx() {
               </Press>
             );
           })}
-        </View>
+        </View>}
         <View style={[s.wide, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 16, paddingRight: 8, paddingTop: 8 }]}>
           <T w="m">Category</T>
           <IconButton icon="cog" label="Category settings" color={c.sub} onPress={() => router.push({ pathname: '/categories', params: { type } })} />
@@ -105,7 +107,7 @@ function NewTx() {
         {!categoryId ? (
           <View style={{ backgroundColor: c.card, paddingVertical: 26, paddingBottom: bottom + 26 }}><T v="sub" style={{ textAlign: 'center' }}>Choose a category to enter the amount</T></View>
         ) : (
-          <Animated.View entering={FadeInDown.duration(260).easing(Easing.out(Easing.cubic))} layout={LinearTransition.duration(200)} style={{ backgroundColor: c.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingBottom: typing ? 12 : bottom + 10 }}>
+          <Animated.View entering={moves() ? FadeInDown.duration(ms(260)).easing(Easing.out(Easing.cubic)) : undefined} layout={layout()} style={{ backgroundColor: c.card, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingBottom: typing ? 12 : bottom + 10 }}>
             <View style={[s.wide, { paddingHorizontal: 14, paddingTop: 14, gap: 8 }]}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Press onPress={() => setSheet('date')} accessibilityLabel={`Date, ${fmtSmart(date)}`} style={tool}><Icon name="calendar" size={18} color={c.text} /><T w="m" style={{ fontSize: 14 }}>{date === todayKey() ? 'Today' : relDay(date) === 'Yesterday' ? 'Yesterday' : fmtSmart(date)}</T></Press>

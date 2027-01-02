@@ -1,11 +1,13 @@
 import { Tabs, type BottomTabBarProps } from 'expo-router/js-tabs';
 import { useEffect } from 'react';
-import { Pressable, View } from 'react-native';
+import { Easing, Pressable, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { tick } from '../../components/haptics';
+import { ms } from '../../components/speed';
 import { useColors } from '../../components/theme';
 import { Icon, T, WIDTH } from '../../components/ui';
+import { useSettings } from '../../store';
 
 const TABS: Record<string, [label: string, icon: string]> = {
   index: ['Home', 'home'], calendar: ['Calendar', 'calendar-month'], reports: ['Reports', 'chart-pie'], settings: ['Settings', 'cog'],
@@ -15,7 +17,7 @@ function Tab({ name, on, onPress }: { name: string; on: boolean; onPress: () => 
   const c = useColors();
   const [label, icon] = TABS[name];
   const v = useSharedValue(on ? 1 : 0);
-  useEffect(() => { v.value = withTiming(on ? 1 : 0, { duration: 220 }); }, [on, v]);
+  useEffect(() => { v.value = withTiming(on ? 1 : 0, { duration: ms(220) }); }, [on, v]);
   const pill = useAnimatedStyle(() => ({ opacity: v.value, transform: [{ scaleX: 0.6 + v.value * 0.4 }] }));
   return (
     <Pressable accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: on }} onPress={onPress} style={{ flex: 1, alignItems: 'center', gap: 4, paddingTop: 10 }}>
@@ -47,8 +49,9 @@ function Bar({ state, emitter, navigateToTab }: BottomTabBarProps) {
 
 export default function TabsLayout() {
   const c = useColors();
+  const { motion } = useSettings();
   return (
-    <Tabs tabBar={(p) => <Bar {...p} />} screenOptions={{ headerShown: false, animation: 'shift', sceneStyle: { backgroundColor: c.bg } }}>
+    <Tabs tabBar={(p) => <Bar {...p} />} screenOptions={{ headerShown: false, animation: motion === 'off' ? 'none' : 'shift', transitionSpec: { animation: 'timing', config: { duration: ms(150), easing: Easing.inOut(Easing.ease) } }, sceneStyle: { backgroundColor: c.bg } }}>
       <Tabs.Screen name="index" />
       <Tabs.Screen name="calendar" />
       <Tabs.Screen name="reports" />

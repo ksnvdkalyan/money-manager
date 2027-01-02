@@ -24,14 +24,14 @@ export default function Settings() {
   const c = useColors();
   const close = () => setSheet(null);
   const go = (to: '/currency' | '/general' | '/widgets' | '/messages' | '/backup' | '/import' | '/export' | '/about') => () => router.push(to);
-  const big = [['Categories', 'shape-outline', '#2FA58A', '/categories'], ['Plan', 'calendar-sync-outline', '#AB77CC', '/plan']] as const;
+  const big = [['Categories', 'shape-outline', '#2FA58A', '/categories'], ['Goals', 'target', '#EA7799', '/goals'], ['Budgets', 'chart-donut', '#F2914A', '/budgets'], ['Payments', 'calendar-sync-outline', '#AB77CC', '/payments']] as const;
   return (
     <>
       <ScrollView contentContainerStyle={[s.wide, { padding: 16, paddingTop: top + 20, paddingBottom: 36, gap: 14 }]}>
         <T style={{ fontSize: 28, marginBottom: 6, marginLeft: 4 }} w="b" accessibilityRole="header">Settings</T>
-        <View style={{ flexDirection: 'row', gap: 12 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
           {big.map(([label, icon, color, to]) => (
-            <Press key={label} onPress={() => router.push(to)} style={{ flex: 1 }}>
+            <Press key={label} onPress={() => router.push(to)} accessibilityLabel={label === 'Payments' ? 'Planned payments' : label} style={{ flexBasis: '45%', flexGrow: 1 }}>
               <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 18, minHeight: 66 }}><Icon name={icon} size={26} color={color} /><T w="m">{label}</T></Card>
             </Press>
           ))}
@@ -64,7 +64,7 @@ export default function Settings() {
       <PickSheet open={sheet === 'theme'} onClose={close} title="Theme" value={settings.theme} onPick={(theme) => setSettings({ theme })} options={(Object.keys(THEMES) as S['theme'][]).map((value) => ({ value, label: THEMES[value][0], icon: THEMES[value][1] }))} />
       <AccentSheet open={sheet === 'accent'} onClose={close} />
       <PickSheet<'transactions' | 'all'> open={sheet === 'reset'} onClose={() => setSheet((x) => (x === 'reset' ? null : x))} title="Reset data" onPick={(v) => setTimeout(() => setSheet(v), SHEET_GAP)} note="Export your data first if you might want it back."
-        options={[{ value: 'transactions', label: 'Delete all transactions', sub: 'Keeps categories, plans, goals and settings', icon: 'receipt-text-remove-outline' }, { value: 'all', label: 'Delete everything', sub: 'Returns the app to how it was when installed', icon: 'delete-alert-outline' }]} />
+        options={[{ value: 'transactions', label: 'Delete all transactions', sub: 'Keeps categories, planned payments, goals, budgets and settings', icon: 'receipt-text-remove-outline' }, { value: 'all', label: 'Delete everything', sub: 'Returns the app to how it was when installed', icon: 'delete-alert-outline' }]} />
       <ConfirmSheet open={sheet === 'transactions'} onClose={close} title="Delete all transactions?" text="This cannot be undone." action="Delete all" onConfirm={() => { reset('transactions'); toast('Transactions deleted'); }} />
       <ConfirmSheet open={sheet === 'all'} onClose={close} title="Delete everything?" text="Transactions, categories, plans, goals, budgets and settings on this phone will be deleted. This cannot be undone. Backups in Google Drive stay." action="Delete everything" onConfirm={() => { reset('all'); useSms.getState().clear(); void scheduleChecks().catch(() => {}); toast('Everything was reset'); }} />
     </>

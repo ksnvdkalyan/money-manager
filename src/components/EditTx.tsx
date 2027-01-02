@@ -5,7 +5,7 @@ import { fmtFull, relDay, todayKey } from '../lib/dates';
 import type { Pending } from '../lib/sms';
 import type { Transaction, TxType } from '../lib/types';
 import { useSms } from '../sms/store';
-import { useStore } from '../store';
+import { useSettings, useStore } from '../store';
 import { toast } from './feedback';
 import { tick } from './haptics';
 import { AmountSheet, DateSheet } from './Sheet';
@@ -26,6 +26,7 @@ export function EditTx({ old, draft }: { old?: Transaction; draft?: Pending }) {
   const start = (old ?? draft)!;
   const foreign = draft?.warn === 'currency' ? `${draft.currency} ${draft.amount}` : '';
   const categories = useStore((x) => x.categories);
+  const { expensesOnly } = useSettings();
   const [type, setType] = useState<TxType>(start.type);
   const [categoryId, setCategory] = useState<string | undefined>(start.categoryId);
   const [amount, setAmount] = useState(foreign ? 0 : start.amount);
@@ -64,7 +65,7 @@ export function EditTx({ old, draft }: { old?: Transaction; draft?: Pending }) {
       )}
     >
       <Card style={{ padding: 16, gap: 14 }}>
-        <View style={{ flexDirection: 'row', gap: 4, padding: 4, borderRadius: 16, backgroundColor: c.raised }}>
+        {!(expensesOnly && type === 'expense') && <View style={{ flexDirection: 'row', gap: 4, padding: 4, borderRadius: 16, backgroundColor: c.raised }}>
           {(['expense', 'income'] as const).map((k) => {
             const on = k === type;
             const col = k === 'income' ? c.income : c.expense;
@@ -74,7 +75,7 @@ export function EditTx({ old, draft }: { old?: Transaction; draft?: Pending }) {
               </Press>
             );
           })}
-        </View>
+        </View>}
         <Press scale={0.985} onPress={() => setSheet('amount')} accessibilityLabel={`Amount ${money(amount)}, change`} style={{ alignItems: 'center', paddingVertical: 6, gap: 4 }}>
           <T numberOfLines={1} adjustsFontSizeToFit w="b" color={amount ? color : c.faint} style={{ fontSize: 42, letterSpacing: -0.8 }}>{money(amount)}</T>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>

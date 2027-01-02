@@ -9,6 +9,7 @@ import { formatMoney } from '../lib/money';
 import type { Category } from '../lib/types';
 import { useSettings, useStore } from '../store';
 import { tick } from './haptics';
+import { moves, ms } from './speed';
 import { font, tint, useColors } from './theme';
 
 export const WIDTH = 640;
@@ -113,7 +114,7 @@ export function Row({ icon, iconColor, title, sub, value, onPress, danger, right
 export function Toggle({ value, onChange, label }: { value: boolean; onChange: (v: boolean) => void; label: string }) {
   const c = useColors();
   const v = useSharedValue(value ? 1 : 0);
-  useEffect(() => { v.value = withTiming(value ? 1 : 0, { duration: 180 }); }, [value, v]);
+  useEffect(() => { v.value = withTiming(value ? 1 : 0, { duration: ms(180) }); }, [value, v]);
   const track = useAnimatedStyle(() => ({ backgroundColor: interpolateColor(v.value, [0, 1], [c.raised, c.accent]) }));
   const knob = useAnimatedStyle(() => ({ transform: [{ translateX: v.value * 22 }], backgroundColor: interpolateColor(v.value, [0, 1], [c.sub, c.onAccent]) }));
   return (
@@ -143,6 +144,9 @@ export function Tile({ cat, size = 48, on }: { cat?: Pick<Category, 'icon' | 'co
   );
 }
 
+/** Equal columns that fill the full width, whatever the phone's size. */
+export const GridCell = ({ cols, children }: { cols: number; children: ReactNode }) => <View style={{ width: `${100 / cols}%`, padding: 3 }}>{children}</View>;
+
 /* ---- Money ---- */
 export function useMoney() {
   const st = useSettings();
@@ -151,16 +155,17 @@ export function useMoney() {
 /** Counts smoothly from the last value to the new one. */
 export function AnimatedMoney({ value, hidden, ...p }: { value: number; hidden?: boolean } & ComponentProps<typeof T>) {
   const money = useMoney();
-  const still = useReducedMotion();
+  const still = useReducedMotion() || !moves();
   const [shown, setShown] = useState(value);
   const from = useRef(value);
   useEffect(() => {
     if (still || from.current === value) { from.current = value; setShown(value); return; }
     const a = from.current;
     const t0 = Date.now();
+    const long = ms(380);
     let raf = 0;
     const step = () => {
-      const k = Math.min(1, (Date.now() - t0) / 380);
+      const k = Math.min(1, (Date.now() - t0) / long);
       const now = k === 1 ? value : Math.round(a + (value - a) * (1 - (1 - k) ** 3));
       from.current = now;
       setShown(now);
@@ -244,5 +249,6 @@ export const s = StyleSheet.create({
   input: { borderRadius: 14, paddingHorizontal: 16, minHeight: 50, fontSize: 16, fontFamily: font.r },
   header: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 60, paddingHorizontal: 8 },
   content: { padding: 16, gap: 24 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', margin: -3 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });

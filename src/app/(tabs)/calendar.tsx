@@ -7,7 +7,7 @@ import { DAYS, fmtSmart, monthGrid, monthPeriod, MONTHS, parts, relDay, todayKey
 import { compact, sum } from '../../lib/money';
 import { paymentsBetween, type Payment } from '../../lib/recurrence';
 import { groupByDate } from '../../lib/reports';
-import { useSettings, useStore } from '../../store';
+import { usePlans, useSettings, useTx } from '../../store';
 import { layout, Slide, Swipe } from '../../components/motion';
 import { PaymentRow, PaymentSheet } from '../../components/payments';
 import { MonthSheet, Sheet, SHEET_GAP } from '../../components/Sheet';
@@ -30,8 +30,8 @@ export default function Calendar() {
   const money = useMoney();
   const { top } = useSafeAreaInsets();
   const settings = useSettings();
-  const txs = useStore((x) => x.transactions);
-  const plans = useStore((x) => x.plans);
+  const txs = useTx();
+  const plans = usePlans();
   const { ym, dir, step, go, isNow } = useMonth();
   const [pick, setPick] = useState(false);
   const [day, setDay] = useState<string | null>(null);
@@ -117,7 +117,7 @@ export default function Calendar() {
 
           <Section title="Upcoming" right={upcoming.length > 1 ? <Chip label={sort === 'date' ? 'By date' : 'By amount'} icon="swap-vertical" onPress={() => setSort(sort === 'date' ? 'amount' : 'date')} /> : undefined}>
             <Card>
-              {sorted.map((p, i) => <Animated.View key={p.key} layout={layout}>{i > 0 && <Divider inset={74} />}<PaymentRow p={p} onPress={() => setPayment(p)} /></Animated.View>)}
+              {sorted.map((p, i) => <Animated.View key={p.key} layout={layout()}>{i > 0 && <Divider inset={74} />}<PaymentRow p={p} onPress={() => setPayment(p)} /></Animated.View>)}
               {!sorted.length && <Empty icon="calendar-check" title={`Nothing left to pay in ${MONTHS[ym.m]}`} text="Subscriptions, EMIs and bills you plan will show here and on the calendar." />}
             </Card>
             <Button kind="plain" icon="plus" title="Add a subscription or bill" onPress={() => router.push('/plan-edit')} />

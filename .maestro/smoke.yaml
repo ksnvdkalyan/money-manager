@@ -42,6 +42,18 @@ appId: com.kalyan.moneymanager
 - assertVisible: 'Tap to edit. Hold and drag to reorder.'
 - takeScreenshot: android-8-categories
 - back
+- tapOn: 'Goals'
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: android-21-goals
+- back
+- tapOn: 'Budgets'
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: android-22-budgets
+- back
+- tapOn: 'Planned payments'
+- assertVisible: 'Still to pay.*'
+- takeScreenshot: android-23-payments
+- back
 - tapOn: 'Button color.*'
 - tapOn: 'Green'
 - takeScreenshot: android-9-color
@@ -49,6 +61,7 @@ appId: com.kalyan.moneymanager
 - assertVisible: '.*Green.*'
 # Swiping a transaction, which is off until turned on
 - tapOn: 'General settings.*'
+- scrollUntilVisible: { element: 'Swipe to edit or delete', direction: DOWN, centerElement: true }
 - tapOn: { text: 'Swipe to edit or delete', index: -1 }
 - takeScreenshot: android-17-general
 - back

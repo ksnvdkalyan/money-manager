@@ -7,6 +7,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { addDays, makeKey, monthGrid, MON, MONTHS, parts, todayKey, type YM } from '../lib/dates';
 import { evaluate, pressKey } from '../lib/money';
 import { useSettings } from '../store';
+import { ms } from './speed';
 import { useColors } from './theme';
 import { Button, Icon, IconButton, MonthSwitch, Press, T, useMoney, useMonth, WIDTH } from './ui';
 
@@ -30,9 +31,9 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   useEffect(() => {
     if (open) {
       drag.value = 0;
-      y.value = withTiming(0, { duration: 320, easing: EASE });
+      y.value = withTiming(0, { duration: ms(320), easing: EASE });
     } else {
-      y.value = withTiming(1, { duration: 200, easing: Easing.in(Easing.quad) }, (done) => { if (done) scheduleOnRN(unmount); });
+      y.value = withTiming(1, { duration: ms(200), easing: Easing.in(Easing.quad) }, (done) => { if (done) scheduleOnRN(unmount); });
     }
   }, [open, y, drag, unmount]);
 

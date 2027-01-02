@@ -20,7 +20,7 @@ function Item({ p }: { p: Pending }) {
   const inc = p.type === 'income';
   const edit = () => router.push({ pathname: '/add', params: { message: p.id } });
   return (
-    <Animated.View layout={layout} exiting={fadeOut}>
+    <Animated.View layout={layout()} exiting={fadeOut()}>
       <Card style={{ padding: 14, gap: 12 }}>
         <Press scale={0.985} onPress={edit} accessibilityLabel={`Edit ${p.note || cat?.name}, ${money(p.amount)}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <Tile cat={cat} size={46} />

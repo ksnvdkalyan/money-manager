@@ -38,7 +38,12 @@ export type Plan = {
   handled: string[];
 };
 
-export type Goal = { id: string; name: string; target: number; saved: number; icon: string; color: string; deadline?: string };
+export type Goal = {
+  id: string; name: string; target: number; saved: number; icon: string; color: string; deadline?: string;
+  /** The day it was set up, and every amount put in or taken out. Missing on goals made before 1.3. */
+  since?: string;
+  log?: { date: string; amount: number }[];
+};
 export type Budgets = { total: number | null; byCategory: Record<string, number> };
 
 export type Settings = {
@@ -55,6 +60,13 @@ export type Settings = {
   /** Swiping a transaction edits or deletes it instead of changing the month. */
   swipeActions: boolean;
   autoBackup: boolean;
+  /** Reports show shares instead of amounts, on screen and in anything shared. */
+  percentOnly: boolean;
+  /** Leaves income and balance out everywhere. Income already recorded is kept. */
+  expensesOnly: boolean;
+  /** What is left, or overspent, moves into the next month. Otherwise every month starts from zero. */
+  carryOver: boolean;
+  motion: 'smooth' | 'normal' | 'fast' | 'off';
 };
 
 export type Data = {

@@ -2,11 +2,12 @@ import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { Easing, FadeIn, FadeInLeft, FadeInRight, FadeOut, LinearTransition } from 'react-native-reanimated';
+import { moves, ms } from './speed';
 
 const out = Easing.out(Easing.cubic);
-export const layout = LinearTransition.duration(240).easing(out);
-export const fadeIn = FadeIn.duration(200);
-export const fadeOut = FadeOut.duration(140);
+export const layout = () => (moves() ? LinearTransition.duration(ms(240)).easing(out) : undefined);
+export const fadeIn = () => (moves() ? FadeIn.duration(ms(200)) : undefined);
+export const fadeOut = () => (moves() ? FadeOut.duration(ms(140)) : undefined);
 
 /** Re-enters from the side you moved toward whenever `id` changes. */
 export function Slide({ id, dir, children, style }: { id: string; dir: number; children: ReactNode; style?: object }) {
@@ -14,7 +15,7 @@ export function Slide({ id, dir, children, style }: { id: string; dir: number; c
   const [first] = useState(id);
   const [moved, setMoved] = useState(false);
   if (!moved && id !== first) setMoved(true);
-  const entering = !moved && id === first ? undefined : dir === 0 ? fadeIn : (dir > 0 ? FadeInRight : FadeInLeft).duration(260).easing(out);
+  const entering = (!moved && id === first) || !moves() ? undefined : dir === 0 ? fadeIn() : (dir > 0 ? FadeInRight : FadeInLeft).duration(ms(260)).easing(out);
   return <Animated.View key={id} entering={entering} style={style}>{children}</Animated.View>;
 }
 

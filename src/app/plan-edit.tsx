@@ -44,8 +44,8 @@ export default function PlanEdit() {
   };
 
   return (
-    <Screen title={old ? 'Edit plan' : 'Add a plan'} right={old && <IconButton icon="trash-can-outline" label="Delete plan" color={c.danger} onPress={() => setSheet('delete')} />}
-      footer={<Button title={old ? 'Save changes' : 'Add plan'} disabled={amount <= 0} onPress={save} />}>
+    <Screen title={old ? 'Edit planned payment' : 'Add a planned payment'} right={old && <IconButton icon="trash-can-outline" label="Delete plan" color={c.danger} onPress={() => setSheet('delete')} />}
+      footer={<Button title={old ? 'Save changes' : 'Add payment'} disabled={amount <= 0} onPress={save} />}>
       <View style={{ alignItems: 'center', gap: 10 }}>
         <PlanIcon note={note} categoryId={categoryId} image={image} onChange={setImage} />
         <Press onPress={() => setSheet('amount')} accessibilityLabel={`Amount ${money(amount)}, change`} style={{ alignItems: 'center', paddingHorizontal: 20 }}>
@@ -53,9 +53,9 @@ export default function PlanEdit() {
           <T v="sub" color={c.accentText} w="m">{amount ? 'Change amount' : 'Enter the amount'}</T>
         </Press>
       </View>
-      <View style={{ flexDirection: 'row', gap: 8, justifyContent: 'center' }}>
+      {!store.settings.expensesOnly && <View style={{ flexDirection: 'row', gap: 8, justifyContent: 'center' }}>
         {(['expense', 'income'] as const).map((k) => <Chip key={k} label={k === 'expense' ? 'Expense' : 'Income'} on={type === k} onPress={() => { if (k !== type) { setType(k); setCategory(k === 'expense' ? 'subs' : 'salary'); } }} />)}
-      </View>
+      </View>}
       <Field label="Name" value={note} onChangeText={setNote} placeholder="Netflix, rent, car loan" maxLength={60} />
       <Card>
         <Row icon={cat?.icon} iconColor={cat?.color} title="Category" value={cat?.name ?? 'Other'} onPress={() => setSheet('cat')} />
@@ -68,7 +68,7 @@ export default function PlanEdit() {
       <AmountSheet open={sheet === 'amount'} onClose={close} title="Amount" initial={amount} onSave={setAmount} />
       <PickSheet open={sheet === 'cat'} onClose={close} title="Category" value={categoryId} onPick={setCategory} options={store.categories.filter((x) => x.type === type).map((x) => ({ value: x.id, label: x.name, icon: x.icon }))} />
       <DateSheet open={sheet === 'date'} onClose={close} title={old ? 'Next payment' : 'First payment'} value={start} min={old?.handled.length ? addDays([...old.handled].sort().at(-1)!, 1) : undefined} onPick={setStart} />
-      <ConfirmSheet open={sheet === 'delete'} onClose={close} title="Delete this plan?" text="Future payments stop. Payments already recorded stay in your history." action="Delete plan" onConfirm={() => { store.deletePlan(old!.id); router.back(); toast('Plan deleted'); }} />
+      <ConfirmSheet open={sheet === 'delete'} onClose={close} title="Delete this plan?" text="Future payments stop. Payments already recorded stay in your history." action="Delete plan" onConfirm={() => { store.deletePlan(old!.id); router.dismissTo('/payments'); toast('Plan deleted'); }} />
     </Screen>
   );
 }

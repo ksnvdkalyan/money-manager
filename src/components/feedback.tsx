@@ -6,6 +6,7 @@ import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { create } from 'zustand';
 import { T } from './ui';
+import { ms } from './speed';
 import { font, useColors } from './theme';
 
 type ToastState = { msg: string | null; action?: { label: string; run: () => void }; n: number };
@@ -27,7 +28,7 @@ export function Toast() {
   // On the add screen it would cover the keypad, and the review screen needs no pointer to itself.
   if (!msg || path === '/add' || (path === '/message-review' && action?.label === 'Review')) return null;
   return (
-    <Animated.View key={n} entering={FadeInDown.duration(220)} exiting={FadeOutDown.duration(160)} style={[s.toast, { bottom: bottom + lift, backgroundColor: c.text }]} accessibilityLiveRegion="polite">
+    <Animated.View key={n} entering={FadeInDown.duration(ms(220))} exiting={FadeOutDown.duration(ms(160))} style={[s.toast, { bottom: bottom + lift, backgroundColor: c.text }]} accessibilityLiveRegion="polite">
       <T style={{ color: c.bg, flex: 1, fontSize: 14 }}>{msg}</T>
       {action && (
         <Pressable hitSlop={12} accessibilityRole="button" onPress={() => { action.run(); useToast.setState({ msg: null }); }}>

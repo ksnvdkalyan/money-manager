@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { diffDays, fmtSmart, relDay, todayKey } from '../lib/dates';
@@ -41,6 +41,7 @@ export function PaymentRow({ p, onPress }: { p: Payment; onPress: () => void }) 
 
 export function PaymentSheet({ payment, onClose }: { payment: Payment | null; onClose: () => void }) {
   const money = useMoney();
+  const path = usePathname();
   // Keeps the last payment on screen while the sheet slides away.
   const [p, setP] = useState(payment);
   useEffect(() => { if (payment) setP(payment); }, [payment]);
@@ -65,7 +66,7 @@ export function PaymentSheet({ payment, onClose }: { payment: Payment | null; on
         </View>
       )}
       {p.txId && <Button kind="plain" title="Edit this payment" onPress={go(() => router.push({ pathname: '/add', params: { id: p.txId! } }))} />}
-      {plan && <Button kind="plain" title="Edit the plan" onPress={go(() => router.push({ pathname: '/plan-edit', params: { id: plan.id } }))} />}
+      {plan && path !== '/payment' && <Button kind="plain" title="See all its payments" onPress={go(() => router.push({ pathname: '/payment', params: { id: plan.id } }))} />}
     </Sheet>
   );
 }

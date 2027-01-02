@@ -1,6 +1,6 @@
-import { MON, addDays, diffDays, fmtDay, inPeriod, parts, periodDays } from './dates';
+import { MON, addDays, diffDays, fmtDay, inPeriod, monthPeriod, parts, periodDays, shiftYM, type YM } from './dates';
 import { round2, sum } from './money';
-import type { Period, Transaction, TxType } from './types';
+import type { Budgets, Period, Settings, Transaction, TxType } from './types';
 
 export const totals = (txs: Transaction[]) => {
   const income = sum(txs.filter((t) => t.type === 'income').map((t) => t.amount));
@@ -69,23 +69,50 @@ export const cumulative = (txs: Transaction[], p: Period, type: TxType) => {
   return out.map(round2);
 };
 
-/** Cuts both periods to the days elapsed so far, so a part-finished month is compared fairly. */
-export const alignPeriods = (a: Period, b: Period, today: string): [Period, Period] => {
-  const elapsed = (p: Period) => (inPeriod(today, p) ? diffDays(p.from, today) + 1 : periodDays(p));
-  const n = Math.min(elapsed(a), elapsed(b));
-  const cut = (p: Period): Period => ({ ...p, to: addDays(p.from, Math.min(n, periodDays(p)) - 1) });
-  return [cut(a), cut(b)];
+/** Cuts every period to the days elapsed so far, so a part-finished month is compared fairly. */
+export const alignPeriods = (list: Period[], today: string): Period[] => {
+  const n = Math.min(...list.map((p) => (inPeriod(today, p) ? diffDays(p.from, today) + 1 : periodDays(p))));
+  return list.map((p) => ({ ...p, to: addDays(p.from, Math.min(n, periodDays(p)) - 1) }));
 };
 
-export const compare = (txs: Transaction[], a: Period, b: Period, type: TxType) => {
-  const ta = within(txs, a);
-  const tb = within(txs, b);
-  const ca = byCategory(ta, type);
-  const cb = new Map(byCategory(tb, type).map((c) => [c.categoryId, c.amount]));
-  const rows = ca.map((c) => ({ categoryId: c.categoryId, a: c.amount, b: cb.get(c.categoryId) ?? 0 }));
-  for (const [categoryId, amount] of cb) if (!ca.some((c) => c.categoryId === categoryId)) rows.push({ categoryId, a: 0, b: amount });
-  rows.sort((x, y) => Math.max(y.a, y.b) - Math.max(x.a, x.b));
-  const totalA = totals(ta)[type];
-  const totalB = totals(tb)[type];
-  return { rows, totalA, totalB, diff: round2(totalA - totalB), pct: totalB ? ((totalA - totalB) / totalB) * 100 : null };
+/** Totals and categories for any number of periods, with values in the order the periods were given. */
+export const compare = (txs: Transaction[], periods: Period[], type: TxType) => {
+  const lists = periods.map((p) => within(txs, p));
+  const rows = new Map<string, number[]>();
+  lists.forEach((l, i) => {
+    for (const x of byCategory(l, type)) {
+      if (!rows.has(x.categoryId)) rows.set(x.categoryId, periods.map(() => 0));
+      rows.get(x.categoryId)![i] = x.amount;
+    }
+  });
+  const sums = lists.map((l) => totals(l)[type]);
+  return {
+    rows: [...rows].map(([categoryId, values]) => ({ categoryId, values })).sort((x, y) => Math.max(...y.values) - Math.max(...x.values)),
+    totals: sums, average: round2(sum(sums) / Math.max(1, sums.length)),
+  };
+};
+
+/** Leaves out income when only expenses are tracked. Works for transactions, planned payments and categories. */
+export const tracked = <T extends { type: TxType }>(list: T[], st: Pick<Settings, 'expensesOnly'>) => (st.expensesOnly ? list.filter((x) => x.type === 'expense') : list);
+
+/** A month's totals and limits, including what the month before hands over when that is turned on. */
+export const monthStatus = (all: Transaction[], budgets: Budgets, st: Pick<Settings, 'monthStart' | 'carryOver' | 'expensesOnly'>, ym: YM) => {
+  const txs = tracked(all, st);
+  const period = monthPeriod(ym, st.monthStart);
+  const list = within(txs, period);
+  const sum_ = totals(list);
+  const carried = st.carryOver && !st.expensesOnly ? totals(txs.filter((t) => t.date < period.from)).balance : 0;
+  const last = within(txs, monthPeriod(shiftYM(ym, -1), st.monthStart));
+  const spentIn = (from: Transaction[], id: string | null) => sum(from.filter((t) => t.type === 'expense' && (!id || t.categoryId === id)).map((t) => t.amount));
+  /** One budget, or the limit for everything when id is null. Undefined when none is set. */
+  const budget = (id: string | null) => {
+    const base = id ? budgets.byCategory[id] : budgets.total;
+    if (!base) return undefined;
+    // A month with no entries at all was not tracked, so it has nothing to hand over.
+    const extra = st.carryOver && last.length ? round2(base - spentIn(last, id)) : 0;
+    const limit = round2(base + extra);
+    const spent = spentIn(list, id);
+    return { base, extra, limit, spent, left: round2(limit - spent), used: limit > 0 ? spent / limit : spent > 0 || extra < 0 ? Infinity : 0 };
+  };
+  return { period, list, ...sum_, carried, available: round2(sum_.balance + carried), budget };
 };

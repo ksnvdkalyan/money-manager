@@ -31,4 +31,5 @@ export const COLORS = ['#E5695F', '#F0825A', '#F2914A', '#D9A514', '#67B868', '#
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'system', accent: DEFAULT_ACCENT, currency: 'INR', weekStart: 0, monthStart: 1, numberFormat: 'indian', decimals: 'auto',
   symbolAfter: false, haptics: true, hideBalance: false, swipeActions: false, autoBackup: true,
+  percentOnly: false, expensesOnly: false, carryOver: false, motion: 'normal',
 };

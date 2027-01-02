@@ -11,7 +11,7 @@ appId: com.kalyan.moneymanager
 - takeScreenshot: android-11-pin
 - tapOn: { text: '(?i)add( automatically| to home screen)?', index: 0 }
 - waitForAnimationToEnd: { timeout: 6000 }
-- scrollUntilVisible: { element: 'Your next sub.*', direction: DOWN }
+- scrollUntilVisible: { element: 'The month at a glance.*', direction: DOWN }
 - scroll
 - tapOn: { text: 'Add to home screen', index: -1 }
 - waitForAnimationToEnd: { timeout: 6000 }

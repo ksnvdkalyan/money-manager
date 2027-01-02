@@ -2,59 +2,45 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { monthPeriod } from '../../lib/dates';
-import { groupByDate, totals, within } from '../../lib/reports';
+import { groupByDate, monthStatus } from '../../lib/reports';
 import { useSms } from '../../sms/store';
 import { useSettings, useStore } from '../../store';
+import { HomeCard } from '../../components/HomeCard';
 import { Slide, Swipe } from '../../components/motion';
 import { MonthSheet } from '../../components/Sheet';
 import { useColors } from '../../components/theme';
 import { DayGroup } from '../../components/tx';
-import { AnimatedMoney, Card, Empty, Icon, IconButton, MonthSwitch, Press, Row, s, T, useMonth } from '../../components/ui';
+import { Card, Empty, Icon, IconButton, MonthSwitch, Press, Row, s, T, useMonth } from '../../components/ui';
 
 export default function Home() {
   const c = useColors();
   const { top } = useSafeAreaInsets();
-  const { monthStart, hideBalance } = useSettings();
-  const setSettings = useStore((x) => x.setSettings);
+  const st = useSettings();
+  const { monthStart, expensesOnly } = st;
   const txs = useStore((x) => x.transactions);
   const waiting = useSms((x) => x.pending.length);
-  const limit = useStore((x) => x.budgets.total);
+  const budgets = useStore((x) => x.budgets);
   const { ym, dir, step, go, isNow } = useMonth(monthStart);
   const [pick, setPick] = useState(false);
 
   const { groups, sum } = useMemo(() => {
-    const list = within(txs, monthPeriod(ym, monthStart));
-    return { groups: groupByDate(list), sum: totals(list) };
-  }, [txs, ym, monthStart]);
+    const sum = monthStatus(txs, budgets, st, ym);
+    return { groups: groupByDate(sum.list), sum };
+  }, [txs, budgets, st, ym]);
+  const limit = useMemo(() => sum.budget(null), [sum]);
 
-  const used = limit ? sum.expense / limit : 0;
   const head = (
     <View style={{ gap: 20, paddingBottom: 4 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <View style={{ flex: 1 }}>
-          <T v="sub" w="m">{isNow ? 'Spent this month' : 'Spent in this month'}</T>
-          <AnimatedMoney v="hero" value={sum.expense} hidden={hideBalance} style={{ fontSize: 42 }} />
-        </View>
-        <IconButton icon={hideBalance ? 'eye-off-outline' : 'eye-outline'} label={hideBalance ? 'Show amounts' : 'Hide amounts'} color={c.sub} onPress={() => setSettings({ hideBalance: !hideBalance })} />
-      </View>
-      <Card style={{ flexDirection: 'row', paddingVertical: 16 }}>
-        {([['Income', sum.income, c.income], ['Balance', sum.balance, sum.balance < 0 ? c.expense : c.text]] as const).map(([label, value, color], i) => (
-          <View key={label} style={{ flex: 1, paddingHorizontal: 20, gap: 3, borderLeftWidth: i, borderColor: c.line }}>
-            <T v="label">{label}</T>
-            <AnimatedMoney w="s" value={value} hidden={hideBalance} color={color} style={{ fontSize: 18 }} />
-          </View>
-        ))}
-      </Card>
+      <HomeCard ym={ym} isNow={isNow} m={sum} />
       {waiting > 0 && <Card><Row icon="message-text-outline" title={`${waiting} ${waiting === 1 ? 'transaction' : 'transactions'} to review`} sub="Found in your messages" onPress={() => router.push('/message-review')} /></Card>}
-      {!!limit && (
-        <Press onPress={() => router.push('/plan')} scale={0.985} style={{ gap: 8, paddingHorizontal: 4 }}>
+      {limit && (
+        <Press onPress={() => router.push({ pathname: '/budget', params: {} })} scale={0.985} style={{ gap: 8, paddingHorizontal: 4 }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <T v="sub">Monthly limit</T>
-            <T v="sub" w="m" color={used > 1 ? c.expense : c.text}>{used > 1 ? 'Over the limit' : `${Math.round((1 - used) * 100)}% left`}</T>
+            <T v="sub" w="m" color={limit.left < 0 ? c.expense : c.text}>{limit.left < 0 ? 'Over the limit' : `${Math.round((1 - limit.used) * 100)}% left`}</T>
           </View>
           <View style={{ height: 6, borderRadius: 3, backgroundColor: c.raised, overflow: 'hidden' }}>
-            <View style={{ height: 6, borderRadius: 3, width: `${Math.min(100, used * 100)}%`, backgroundColor: used > 1 ? c.chartExpense : c.accent }} />
+            <View style={{ height: 6, borderRadius: 3, width: `${Math.min(100, limit.used * 100)}%`, backgroundColor: limit.left < 0 ? c.chartExpense : c.accent }} />
           </View>
         </Press>
       )}
@@ -71,7 +57,7 @@ export default function Home() {
         <Slide id={`${ym.y}-${ym.m}`} dir={dir} style={{ flex: 1 }}>
           <FlatList
             data={groups} keyExtractor={(g) => g.date} renderItem={({ item }) => <DayGroup g={item} />} ListHeaderComponent={head}
-            ListEmptyComponent={<Empty icon="receipt-text-outline" title={isNow ? 'Nothing recorded yet' : 'Nothing recorded in this month'} text="Tap + to add an expense or income." />}
+            ListEmptyComponent={<Empty icon="receipt-text-outline" title={isNow ? 'Nothing recorded yet' : 'Nothing recorded in this month'} text={expensesOnly ? 'Tap + to add an expense.' : 'Tap + to add an expense or income.'} />}
             contentContainerStyle={[s.wide, { padding: 16, paddingBottom: 110, gap: 20 }]} initialNumToRender={8}
           />
         </Slide>

@@ -4,6 +4,7 @@ import { Fragment, type ComponentProps } from 'react';
 import { Image, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { fmtSmart, relDay } from '../lib/dates';
+import { percent } from '../lib/money';
 import type { groupByDate } from '../lib/reports';
 import type { Transaction } from '../lib/types';
 import { useSettings, useStore } from '../store';
@@ -47,11 +48,21 @@ export const removeTx = (t: Transaction) => {
   toast('Transaction deleted', { label: 'Undo', run: () => useStore.getState().restoreTx(t) });
 };
 
-export function TxRow({ t, showDate, onOpen }: { t: Transaction; showDate?: boolean; onOpen?: () => void }) {
+type RowLook = {
+  /** Shown where the day is not already in a heading. */
+  showDate?: boolean;
+  /** For lists that hold only one category: the note stands in for its name. */
+  plain?: boolean;
+  /** Shows this transaction's share of the amount given, and no money. */
+  of?: number;
+  onOpen?: () => void;
+};
+export function TxRow({ t, showDate, plain, of, onOpen }: { t: Transaction } & RowLook) {
   const c = useColors();
   const money = useMoney();
   const cat = useCategory()(t.categoryId);
-  const sub = [showDate && fmtSmart(t.date), t.note].filter(Boolean).join(' · ');
+  const name = cat?.name ?? 'Other';
+  const sub = [showDate && fmtSmart(t.date), !plain && t.note].filter(Boolean).join(' · ');
   const inc = t.type === 'income';
   const image = useStore((s) => (t.planId ? s.plans.find((p) => p.id === t.planId)?.image : undefined));
   const { swipeActions } = useSettings();
@@ -61,30 +72,31 @@ export function TxRow({ t, showDate, onOpen }: { t: Transaction; showDate?: bool
       {image ? <PlanMark note={t.note} categoryId={t.categoryId} image={image} size={46} /> : <Tile cat={cat} size={46} />}
       <View style={{ flex: 1, gap: 2 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
-          <T w="s" numberOfLines={1} style={{ flexShrink: 1 }}>{cat?.name ?? 'Other'}</T>
+          <T w="s" numberOfLines={1} style={{ flexShrink: 1 }}>{(plain && t.note) || name}</T>
           {t.planId && <Icon name="repeat" size={15} />}
         </View>
         {sub ? <T v="sub" numberOfLines={1}>{sub}</T> : null}
       </View>
-      <T w="s" color={inc ? c.income : c.expense}>{money(inc ? t.amount : -t.amount, 'always')}</T>
+      {of !== undefined ? <T w="s">{percent(of ? t.amount / of : 0)}</T> : <T w="s" color={inc ? c.income : plain ? undefined : c.expense}>{money(inc ? t.amount : -t.amount, 'always')}</T>}
     </Press>
   );
   return swipeActions ? <SwipeRow onEdit={open} onDelete={() => { onOpen?.(); removeTx(t); }}>{row}</SwipeRow> : row;
 }
 
-export function DayGroup({ g }: { g: ReturnType<typeof groupByDate>[number] }) {
+/** One day, or any other group of transactions, in its own card. */
+export function DayGroup({ g, title, sub, ...look }: { g: ReturnType<typeof groupByDate>[number]; title?: string; sub?: string } & RowLook) {
   const money = useMoney();
   return (
-    <Animated.View layout={layout} exiting={fadeOut} style={{ gap: 9 }}>
+    <Animated.View layout={layout()} exiting={fadeOut()} style={{ gap: 9 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 6 }}>
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'baseline' }}>
-          <T w="s" style={{ fontSize: 15 }}>{relDay(g.date)}</T>
-          <T v="sub">{fmtSmart(g.date)}</T>
+          <T w="s" style={{ fontSize: 15 }}>{title ?? relDay(g.date)}</T>
+          <T v="sub">{sub ?? fmtSmart(g.date)}</T>
         </View>
-        <T v="sub" w="m">{money(g.balance, 'always')}</T>
+        <T v="sub" w="m">{look.of !== undefined ? percent(look.of ? (g.expense + g.income) / look.of : 0) : money(g.balance, 'always')}</T>
       </View>
       <Card>
-        {g.items.map((t, i) => <Fragment key={t.id}>{i > 0 && <Divider inset={74} />}<TxRow t={t} /></Fragment>)}
+        {g.items.map((t, i) => <Fragment key={t.id}>{i > 0 && <Divider inset={74} />}<TxRow t={t} {...look} /></Fragment>)}
       </Card>
     </Animated.View>
   );

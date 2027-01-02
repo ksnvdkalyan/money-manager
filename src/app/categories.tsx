@@ -12,7 +12,7 @@ import { toast } from '../components/feedback';
 import { tick } from '../components/haptics';
 import { ConfirmSheet, Sheet } from '../components/Sheet';
 import { tint, useColors } from '../components/theme';
-import { Button, Field, Icon, IconButton, Press, s, Screen, T, Tile } from '../components/ui';
+import { Button, Field, GridCell, Icon, IconButton, Press, s, Screen, T, Tile } from '../components/ui';
 
 const COLS = 4;
 const ROW = 108;
@@ -103,8 +103,8 @@ export default function Categories() {
   const c = useColors();
   const { bottom } = useSafeAreaInsets();
   const q = useLocalSearchParams<{ type?: TxType; add?: string }>();
-  const { categories, transactions, saveCategory, deleteCategory } = useStore();
-  const [type, setType] = useState<TxType>(q.type === 'income' ? 'income' : 'expense');
+  const { categories, transactions, settings: { expensesOnly }, saveCategory, deleteCategory } = useStore();
+  const [type, setType] = useState<TxType>(q.type === 'income' && !expensesOnly ? 'income' : 'expense');
   const blank: Draft = { name: '', icon: 'star-outline', color: COLORS[7] };
   const [draft, setDraft] = useState<Draft>(blank);
   const [open, setOpen] = useState(q.add === '1');
@@ -117,7 +117,7 @@ export default function Categories() {
 
   return (
     <Screen title="Categories" scroll={false} right={<IconButton icon="plus" label="Add category" onPress={() => edit(blank)} />}>
-      <View style={{ backgroundColor: c.card }}>
+      {!expensesOnly && <View style={{ backgroundColor: c.card }}>
         <View style={[s.wide, { flexDirection: 'row' }]}>
           {(['expense', 'income'] as const).map((k) => (
             <Pressable key={k} accessibilityRole="tab" accessibilityState={{ selected: type === k }} onPress={() => setType(k)} style={{ flex: 1, alignItems: 'center', paddingVertical: 13 }}>
@@ -126,7 +126,7 @@ export default function Categories() {
             </Pressable>
           ))}
         </View>
-      </View>
+      </View>}
       <ScrollView contentContainerStyle={[s.wide, { padding: 8, paddingBottom: bottom + 32, gap: 16 }]}>
         <T v="sub" style={{ padding: 8, paddingBottom: 0 }}>Tap to edit. Hold and drag to reorder.</T>
         <Grid key={type} cats={cats} onEdit={edit} onRemove={setGone} />
@@ -139,18 +139,22 @@ export default function Categories() {
           <View style={{ flex: 1 }}><Field label="Name" value={draft.name} onChangeText={(v) => setDraft({ ...draft, name: v })} maxLength={24} placeholder="Groceries" /></View>
         </View>
         {clash && <T v="sub" color={c.danger}>You already have a category with this name.</T>}
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
+        <View style={s.grid}>
           {COLORS.map((col) => (
-            <Press key={col} scale={0.85} accessibilityLabel={`Colour ${COLORS.indexOf(col) + 1}`} accessibilityState={{ selected: draft.color === col }} onPress={() => setDraft({ ...draft, color: col })} style={{ width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: draft.color === col ? c.text : 'transparent' }}>
-              <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: col }} />
-            </Press>
+            <GridCell key={col} cols={7}>
+              <Press scale={0.85} accessibilityLabel={`Colour ${COLORS.indexOf(col) + 1}`} accessibilityState={{ selected: draft.color === col }} onPress={() => setDraft({ ...draft, color: col })} style={{ height: 42, alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ width: 42, height: 42, borderRadius: 21, borderWidth: 2, borderColor: draft.color === col ? c.text : 'transparent', padding: 4 }}><View style={{ flex: 1, borderRadius: 16, backgroundColor: col }} /></View>
+              </Press>
+            </GridCell>
           ))}
         </View>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        <View style={s.grid}>
           {ICONS.map((i) => (
-            <Press key={i} scale={0.85} accessibilityLabel={i.replace(/-/g, ' ')} accessibilityState={{ selected: draft.icon === i }} onPress={() => setDraft({ ...draft, icon: i })} style={{ width: 46, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: draft.icon === i ? tint(draft.color, 0.3) : c.raised }}>
-              <Icon name={i} size={23} color={draft.icon === i ? draft.color : c.sub} />
-            </Press>
+            <GridCell key={i} cols={7}>
+              <Press scale={0.85} accessibilityLabel={i.replace(/-/g, ' ')} accessibilityState={{ selected: draft.icon === i }} onPress={() => setDraft({ ...draft, icon: i })} style={{ height: 44, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: draft.icon === i ? tint(draft.color, 0.3) : c.raised }}>
+                <Icon name={i} size={23} color={draft.icon === i ? draft.color : c.sub} />
+              </Press>
+            </GridCell>
           ))}
         </View>
         <Button title="Save" disabled={!name || clash} onPress={() => { saveCategory({ ...draft, name, type }); setOpen(false); }} />

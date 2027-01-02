@@ -5,7 +5,7 @@ import { shareFile } from '../lib/platform';
 import { within } from '../lib/reports';
 import { attempt, shareTransactions, type Format } from '../lib/share';
 import type { Period } from '../lib/types';
-import { useSettings, useStore } from '../store';
+import { useSettings, useStore, useTx } from '../store';
 import { RangeSheet } from '../components/RangeSheet';
 import { View } from 'react-native';
 import { Button, Card, Chip, Divider, Row, s, Screen, Section, T } from '../components/ui';
@@ -13,8 +13,8 @@ import { Button, Card, Chip, Divider, Row, s, Screen, Section, T } from '../comp
 const FORMATS: [Format, string, string, string][] = [['csv', 'CSV', 'Opens in any spreadsheet, and imports back here', 'file-delimited-outline'], ['xlsx', 'Excel', 'A .xlsx workbook', 'file-excel-outline'], ['pdf', 'PDF', 'For printing or sending', 'file-pdf-box']];
 
 export default function Export() {
-  const { monthStart } = useSettings();
-  const txs = useStore((x) => x.transactions);
+  const { monthStart, expensesOnly } = useSettings();
+  const txs = useTx();
   const today = todayKey();
   const ym = ymOf(today, monthStart);
   const [range, setRange] = useState<Period>(() => customPeriod(addDays(today, -89), today));
@@ -31,7 +31,7 @@ export default function Export() {
           <Chip label="This year" on={which === 'year'} onPress={() => setWhich('year')} />
           <Chip label={which === 'custom' ? range.label : 'Custom'} on={which === 'custom'} onPress={() => setPick(true)} />
         </View>
-        <T v="sub" style={{ paddingHorizontal: 4 }}>{n} {n === 1 ? 'transaction' : 'transactions'}</T>
+        <T v="sub" style={{ paddingHorizontal: 4 }}>{n} {n === 1 ? 'transaction' : 'transactions'}{expensesOnly ? '. Income is left out, because you track only expenses.' : ''}</T>
       </Section>
       <Section title="Format">
         <Card>{FORMATS.map(([f, title, sub, icon], i) => <View key={f}>{i > 0 && <Divider inset={60} />}<Row icon={icon} title={title} sub={sub} onPress={() => void shareTransactions(f, period)} /></View>)}</Card>

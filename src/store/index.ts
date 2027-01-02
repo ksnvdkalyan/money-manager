@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { todayKey } from '../lib/dates';
@@ -5,6 +6,7 @@ import { COLORS, DEFAULT_CATEGORIES, DEFAULT_SETTINGS } from '../lib/defaults';
 import { withoutDuplicates, type ParsedRow } from '../lib/files';
 import { round2 } from '../lib/money';
 import { postDue } from '../lib/recurrence';
+import { tracked } from '../lib/reports';
 import type { Category, Data, Goal, Plan, Settings, Transaction, TxType } from '../lib/types';
 import { storage } from './storage';
 
@@ -35,6 +37,8 @@ type Store = Data & {
   deletePlan: (id: string) => void;
   payOccurrence: (planId: string, date: string) => void;
   skipOccurrence: (planId: string, date: string) => void;
+  /** Records a payment that was skipped earlier. */
+  paySkipped: (planId: string, date: string) => void;
   saveGoal: (g: Omit<Goal, 'id'> & { id?: string }) => void;
   deleteGoal: (id: string) => void;
   addToGoal: (id: string, amount: number) => void;
@@ -105,9 +109,21 @@ export const useStore = create<Store>()(
       skipOccurrence: (planId, date) =>
         set((s) => ({ plans: s.plans.map((x) => (x.id === planId && !x.handled.includes(date) ? { ...x, handled: [...x.handled, date] } : x)) })),
 
-      saveGoal: (g) => set((s) => ({ goals: g.id ? s.goals.map((x) => (x.id === g.id ? { ...x, ...g, id: x.id } : x)) : [...s.goals, { ...g, id: newId() }] })),
+      paySkipped: (planId, date) => {
+        set((s) => ({ plans: s.plans.map((x) => (x.id === planId ? { ...x, handled: x.handled.filter((k) => k !== date) } : x)) }));
+        get().payOccurrence(planId, date);
+      },
+
+      saveGoal: (g) => set((s) => ({ goals: g.id ? s.goals.map((x) => (x.id === g.id ? { ...x, ...g, id: x.id } : x)) : [...s.goals, { ...g, id: newId(), since: todayKey() }] })),
       deleteGoal: (id) => set((s) => ({ goals: s.goals.filter((g) => g.id !== id) })),
-      addToGoal: (id, amount) => set((s) => ({ goals: s.goals.map((g) => (g.id === id ? { ...g, saved: Math.max(0, round2(g.saved + amount)) } : g)) })),
+      addToGoal: (id, amount) =>
+        set((s) => ({
+          goals: s.goals.map((g) => {
+            if (g.id !== id) return g;
+            const saved = Math.max(0, round2(g.saved + amount));
+            return saved === g.saved ? g : { ...g, saved, log: [...(g.log ?? []), { date: todayKey(), amount: round2(saved - g.saved) }] };
+          }),
+        })),
 
       setBudget: (categoryId, amount) =>
         set((s) => {
@@ -158,3 +174,14 @@ export const useStore = create<Store>()(
 );
 
 export const useSettings = () => useStore((s) => s.settings);
+/** What the screens show: everything, or only expenses. */
+export const useTx = () => {
+  const list = useStore((s) => s.transactions);
+  const { expensesOnly } = useSettings();
+  return useMemo(() => tracked(list, { expensesOnly }), [list, expensesOnly]);
+};
+export const usePlans = () => {
+  const list = useStore((s) => s.plans);
+  const { expensesOnly } = useSettings();
+  return useMemo(() => tracked(list, { expensesOnly }), [list, expensesOnly]);
+};
